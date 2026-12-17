@@ -1,5 +1,6 @@
 "use client";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, Suspense } from "react";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import ProductCard from "@/components/ProductCard";
 import { SearchBar } from "@/components/SearchBar";
 import { FilterPanel } from "@/components/FilterPanel";
@@ -7,15 +8,67 @@ import { useProducts } from "@/hooks/useProducts";
 import { useDebounce } from "@/hooks/useDebounce";
 import { filterProducts } from "@/utils/filterProducts";
 
-export default function Home() {
-  const { products, categories, loading, error, retry } = useProducts();
-  const [search, setSearch] = useState("");
-  const debouncedSearch = useDebounce(search, 300);
-  const [selectedCategories, setSelectedCategories] = useState([]);
-  const [minPrice, setMinPrice] = useState("");
-  const [maxPrice, setMaxPrice] = useState("");
-  const [sortBy, setSortBy] = useState("");
+const VALID_SORTS = ["price-asc", "price-desc", "rating-desc"];
 
+function parsePriceParam(value) {
+  if (!value || value.trim() === "") return "";
+  const num = Number(value);
+  return !Number.isNaN(num) && num >= 0 ? value.trim() : "";
+}
+
+function CatalogContent() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const [search, setSearch] = useState(() => searchParams.get("q") || "");
+  const debouncedSearch = useDebounce(search, 300);
+
+  const [selectedCategories, setSelectedCategories] = useState(() => {
+    const param = searchParams.get("categories");
+    return param ? param.split(",").filter(Boolean) : [];
+  });
+
+  const [minPrice, setMinPrice] = useState(() =>
+    parsePriceParam(searchParams.get("min"))
+  );
+  const [maxPrice, setMaxPrice] = useState(() =>
+    parsePriceParam(searchParams.get("max"))
+  );
+  const [sortBy, setSortBy] = useState(() => {
+    const param = searchParams.get("sort");
+    return VALID_SORTS.includes(param) ? param : "";
+  });
+
+  const { products, categories, loading, error, retry } = useProducts();
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+
+    if (debouncedSearch.trim()) params.set("q", debouncedSearch.trim());
+    if (selectedCategories.length > 0) {
+      params.set("categories", selectedCategories.join(","));
+    }
+    if (String(minPrice).trim() !== "") params.set("min", String(minPrice).trim());
+    if (String(maxPrice).trim() !== "") params.set("max", String(maxPrice).trim());
+    if (sortBy) params.set("sort", sortBy);
+
+    const queryString = params.toString();
+    if (queryString === searchParams.toString()) return;
+
+    router.replace(queryString ? `${pathname}?${queryString}` : pathname, {
+      scroll: false,
+    });
+  }, [
+    debouncedSearch,
+    selectedCategories,
+    minPrice,
+    maxPrice,
+    sortBy,
+    router,
+    pathname,
+    searchParams,
+  ]);
   const filteredProducts = useMemo(
     () =>
       filterProducts(products, {
@@ -42,6 +95,8 @@ export default function Home() {
     setSortBy("");
   }
 
+
+  
   if (loading) return <p className="p-6">Loading products...</p>;
   if (error) {
     return (
@@ -100,5 +155,13 @@ export default function Home() {
         </div>
       </div>
     </main>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense fallback={<p className="p-6">Loading catalog...</p>}>
+      <CatalogContent />
+    </Suspense>
   );
 }
