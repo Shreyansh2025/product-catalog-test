@@ -1,8 +1,43 @@
-export function filterProducts(products, { search = "" } = {}) {
+export function filterProducts(
+  products,
+  { search = "", selectedCategories = [], minPrice = "", maxPrice = "", sortBy = "" } = {}
+) {
+  let result = [...products];
   const query = search.trim().toLowerCase();
-  if (!query) return products;
 
-  return products.filter((product) =>
-    product.title.toLowerCase().includes(query)
-  );
+  if (query) {
+    result = result.filter((product) =>
+      product.title.toLowerCase().includes(query)
+    );
+  }
+
+  if (selectedCategories.length > 0) {
+    result = result.filter((product) =>
+      selectedCategories.includes(product.category)
+    );
+  }
+
+  if (String(minPrice).trim() !== "") {
+    const min = Number(minPrice);
+    if (!Number.isNaN(min)) {
+      result = result.filter((product) => product.price >= min);
+    }
+  }
+
+  if (String(maxPrice).trim() !== "") {
+    const max = Number(maxPrice);
+    if (!Number.isNaN(max)) {
+      result = result.filter((product) => product.price <= max);
+    }
+  }
+
+  if (sortBy === "price-asc") {
+    result.sort((a, b) => a.price - b.price);
+  } else if (sortBy === "price-desc") {
+    result.sort((a, b) => b.price - a.price);
+  } else if (sortBy === "rating-desc") {
+    result.sort((a, b) => b.rating - a.rating);
+  }
+
+  return result;
 }

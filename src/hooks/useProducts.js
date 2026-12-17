@@ -34,9 +34,9 @@ export function useProducts(){
         return () => controller.abort();
     }, [retryCount]);
     
-    const categories = useMemo(() => {
-        return [...new Set(products.map((p) => p.category))];
-    },[products]);
+  const categories = useMemo(() => {
+    return [...new Set(products.map((p) => p.category))].sort();
+  }, [products]);
   function handleRetry() {
     setLoading(true);
     setError(null);
