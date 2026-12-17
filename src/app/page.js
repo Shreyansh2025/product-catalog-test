@@ -7,6 +7,8 @@ import { FilterPanel } from "@/components/FilterPanel";
 import { useProducts } from "@/hooks/useProducts";
 import { useDebounce } from "@/hooks/useDebounce";
 import { filterProducts } from "@/utils/filterProducts";
+import { useCart } from "@/hooks/useCart";
+import { CartDrawer } from "@/components/CartDrawer";
 
 const VALID_SORTS = ["price-asc", "price-desc", "rating-desc"];
 
@@ -41,6 +43,8 @@ function CatalogContent() {
   });
 
   const { products, categories, loading, error, retry } = useProducts();
+  const cart = useCart();
+  const [isCartOpen, setIsCartOpen] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams();
@@ -114,6 +118,17 @@ function CatalogContent() {
 
   return (
     <main className="p-6 max-w-7xl mx-auto w-full">
+      <header className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-bold">Product Catalog</h1>
+        <button
+          type="button"
+          onClick={() => setIsCartOpen(true)}
+          className="px-4 py-2 rounded border border-gray-300 bg-white text-gray-900 hover:bg-gray-100 text-sm font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          Cart ({cart.itemCount})
+        </button>
+      </header>
+
       <div className="mb-6">
         <SearchBar value={search} onChange={setSearch} />
       </div>
@@ -139,21 +154,45 @@ function CatalogContent() {
             <div className="py-12 text-center">
               <p className="text-gray-500 mb-3">No products found.</p>
               <button
+                type="button"
                 onClick={handleClearFilters}
-                className="px-4 py-2 rounded border border-gray-300 bg-white text-gray-900 hover:bg-gray-100 cursor-pointer"
+                className="px-4 py-2 rounded border border-gray-300 bg-white text-gray-900 hover:bg-gray-100 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 Clear filters
               </button>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-              {filteredProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
+              {filteredProducts.map((product) => {
+                const inCart = cart.items.find((item) => item.id === product.id);
+                return (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    onAddToCart={cart.addItem}
+                    quantityInCart={inCart ? inCart.quantity : 0}
+                  />
+                );
+              })}
             </div>
           )}
         </div>
       </div>
+
+      <CartDrawer
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
+        items={cart.items}
+        coupon={cart.coupon}
+        couponMessage={cart.couponMessage}
+        subtotal={cart.subtotal}
+        discount={cart.discount}
+        total={cart.total}
+        onUpdateQuantity={cart.updateQuantity}
+        onRemoveItem={cart.removeItem}
+        onApplyCoupon={cart.applyCoupon}
+        onRemoveCoupon={cart.removeCoupon}
+      />
     </main>
   );
 }
