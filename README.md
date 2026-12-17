@@ -90,9 +90,4 @@ src/
 - **Image optimization:** Configure `images.remotePatterns` for `cdn.dummyjson.com` and switch product thumbnails to `next/image`.
 - **Scalability:** Add pagination or infinite scrolling and server-side querying if the catalog grows beyond 100 items, plus live stock verification on checkout.
 
-## AI Tools Used
 
-I used an AI coding assistant (**Antigravity / Gemini**) for:
-- Debugging the initial Next.js 16 / Tailwind CSS v4 setup issue on Windows (native SWC binary blocked by Windows Application Control and switching Tailwind from `@tailwindcss/turbopack` to `@tailwindcss/postcss`).
-- Reviewing code incrementally at each step to catch bugs (such as ESLint `react-hooks/set-state-in-effect` errors, import casing mismatches, and edge cases in URL parsing and cart state) and refactoring `useCart` to `useSyncExternalStore`.
-- Helping structure and draft this README.
