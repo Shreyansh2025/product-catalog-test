@@ -2,6 +2,7 @@
 
 A responsive product catalog built with Next.js (App Router, JavaScript) and Tailwind CSS using the [DummyJSON Products API](https://dummyjson.com/products?limit=100).
 
+**Live Demo:** [https://product-catalog-bonc.vercel.app/](https://product-catalog-bonc.vercel.app/)
 ## Features
 
 - Responsive product grid displaying image, title, category, price, rating, and stock-aware **Add to Cart** controls
