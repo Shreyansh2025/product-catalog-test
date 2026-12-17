@@ -1,5 +1,3 @@
-
-
 export default function ProductCard({ product }) {
   return (
     <div className="border border-gray-200 rounded-lg p-4 bg-white text-gray-900">
