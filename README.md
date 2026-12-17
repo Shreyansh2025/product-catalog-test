@@ -82,12 +82,3 @@ src/
 - Prices are treated as USD (`$`) and rounded to 2 decimal places (`Math.round(value * 100) / 100`) to avoid floating-point precision issues (e.g., around the `$500` threshold).
 - Stock limits are enforced against the `stock` field returned when products are loaded; products with `stock <= 0` are marked out of stock and cannot be added.
 
-## What I Would Improve With More Time
-
-- **Automated tests:** Add Vitest + React Testing Library tests covering combined search/filter/sort logic, URL param parsing, stock clamping, and the `SAVE10` auto-removal edge cases.
-- **Validation & UX feedback:** Show an inline hint if `minPrice > maxPrice`, display a count of matching results (e.g., "Showing 12 of 100 products"), and add a subtle toast/confirmation when adding items to the cart.
-- **Accessibility:** Trap keyboard focus inside `CartDrawer` while open and restore focus to the Cart trigger button on close.
-- **Image optimization:** Configure `images.remotePatterns` for `cdn.dummyjson.com` and switch product thumbnails to `next/image`.
-- **Scalability:** Add pagination or infinite scrolling and server-side querying if the catalog grows beyond 100 items, plus live stock verification on checkout.
-
-
