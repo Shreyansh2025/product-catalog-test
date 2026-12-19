@@ -11,13 +11,20 @@ import { filterProducts } from "@/utils/filterProducts";
 import { useCart } from "@/hooks/useCart";
 import { CartDrawer } from "@/components/CartDrawer";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { Pagination } from "@/components/Pagination";
 
 const VALID_SORTS = ["price-asc", "price-desc", "rating-desc"];
+const ITEMS_PER_PAGE = 12;
 
 function parsePriceParam(value) {
   if (!value || value.trim() === "") return "";
   const num = Number(value);
   return !Number.isNaN(num) && num >= 0 ? value.trim() : "";
+}
+
+function parsePageParam(value) {
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed >= 1 ? parsed : 1;
 }
 
 function CatalogContent() {
@@ -44,10 +51,14 @@ function CatalogContent() {
     return VALID_SORTS.includes(param) ? param : "";
   });
 
+  const initialPage = parsePageParam(searchParams.get("page"));
+  const [currentPage, setCurrentPage] = useState(initialPage);
+
   const { products, categories, loading, error, retry } = useProducts();
   const cart = useCart();
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   // Close the mobile filter drawer on Escape key
   useEffect(() => {
@@ -61,6 +72,31 @@ function CatalogContent() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isFilterOpen]);
 
+  const filteredProducts = useMemo(
+    () =>
+      filterProducts(products, {
+        search: debouncedSearch,
+        selectedCategories,
+        minPrice,
+        maxPrice,
+        sortBy,
+      }),
+    [products, debouncedSearch, selectedCategories, minPrice, maxPrice, sortBy]
+  );
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredProducts.length / ITEMS_PER_PAGE)
+  );
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * ITEMS_PER_PAGE;
+  const paginatedProducts = filteredProducts.slice(
+    startIndex,
+    startIndex + ITEMS_PER_PAGE
+  );
+  // Keep the URL page intact while initial products are still loading
+  const pageForUrl = loading ? currentPage : safePage;
+
   useEffect(() => {
     const params = new URLSearchParams();
 
@@ -71,6 +107,7 @@ function CatalogContent() {
     if (String(minPrice).trim() !== "") params.set("min", String(minPrice).trim());
     if (String(maxPrice).trim() !== "") params.set("max", String(maxPrice).trim());
     if (sortBy) params.set("sort", sortBy);
+    if (pageForUrl > 1) params.set("page", String(pageForUrl));
 
     const queryString = params.toString();
     if (queryString === searchParams.toString()) return;
@@ -84,26 +121,37 @@ function CatalogContent() {
     minPrice,
     maxPrice,
     sortBy,
+    pageForUrl,
     router,
     pathname,
     searchParams,
   ]);
-  const filteredProducts = useMemo(
-    () =>
-      filterProducts(products, {
-        search: debouncedSearch,
-        selectedCategories,
-        minPrice,
-        maxPrice,
-        sortBy,
-      }),
-    [products, debouncedSearch, selectedCategories, minPrice, maxPrice, sortBy]
-  );
+
+  function handleSearchChange(value) {
+    setSearch(value);
+    setCurrentPage(1);
+  }
 
   function handleToggleCategory(cat) {
     setSelectedCategories((prev) =>
       prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
     );
+    setCurrentPage(1);
+  }
+
+  function handleMinPriceChange(value) {
+    setMinPrice(value);
+    setCurrentPage(1);
+  }
+
+  function handleMaxPriceChange(value) {
+    setMaxPrice(value);
+    setCurrentPage(1);
+  }
+
+  function handleSortChange(value) {
+    setSortBy(value);
+    setCurrentPage(1);
   }
 
   function handleClearFilters() {
@@ -112,6 +160,12 @@ function CatalogContent() {
     setMinPrice("");
     setMaxPrice("");
     setSortBy("");
+    setCurrentPage(1);
+  }
+
+  function handlePageChange(page) {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   const activeFilterCount =
@@ -125,6 +179,11 @@ function CatalogContent() {
       ? "1 product"
       : `${filteredProducts.length} products`;
 
+  const resultsText =
+    filteredProducts.length === 0
+      ? "Showing 0 products"
+      : `Showing ${startIndex + 1}–${startIndex + paginatedProducts.length} of ${productCountLabel}`;
+
   return (
     <>
       <header className="sticky top-0 z-30 w-full bg-stone-100/90 dark:bg-zinc-950/90 backdrop-blur-md border-b border-stone-200 dark:border-zinc-800">
@@ -134,7 +193,7 @@ function CatalogContent() {
           </h1>
 
           <div className="order-3 md:order-2 w-full md:flex-1 md:max-w-lg">
-            <SearchBar value={search} onChange={setSearch} />
+            <SearchBar value={search} onChange={handleSearchChange} />
           </div>
 
           <div className="order-2 md:order-3 flex items-center gap-2 shrink-0">
@@ -194,61 +253,96 @@ function CatalogContent() {
         ) : (
           <div className="flex flex-col md:flex-row gap-6">
             {/* Desktop sticky filter sidebar */}
-            <div className="hidden md:block md:w-64 shrink-0 sticky top-24 self-start">
-              <FilterPanel
-                categories={categories}
-                selectedCategories={selectedCategories}
-                onToggleCategory={handleToggleCategory}
-                minPrice={minPrice}
-                maxPrice={maxPrice}
-                onMinPriceChange={setMinPrice}
-                onMaxPriceChange={setMaxPrice}
-                sortBy={sortBy}
-                onSortChange={setSortBy}
-                onClearFilters={handleClearFilters}
-              />
-            </div>
+            {isSidebarOpen && (
+              <div className="hidden md:block md:w-64 shrink-0 sticky top-24 self-start">
+                <FilterPanel
+                  categories={categories}
+                  selectedCategories={selectedCategories}
+                  onToggleCategory={handleToggleCategory}
+                  minPrice={minPrice}
+                  maxPrice={maxPrice}
+                  onMinPriceChange={handleMinPriceChange}
+                  onMaxPriceChange={handleMaxPriceChange}
+                  sortBy={sortBy}
+                  onSortChange={handleSortChange}
+                  onClearFilters={handleClearFilters}
+                />
+              </div>
+            )}
 
             <div className="flex-1 min-w-0">
-              {/* Compact toolbar: mobile filter trigger + results count */}
+              {/* Compact toolbar: filter toggles on left, results count on right */}
               <div className="flex items-center justify-between gap-3 mb-4">
-                <button
-                  type="button"
-                  onClick={() => setIsFilterOpen(true)}
-                  className="md:hidden inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 hover:bg-stone-100 dark:hover:bg-zinc-800 text-sm font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/25 dark:focus:border-zinc-400"
-                >
-                  {/* Filter sliders icon */}
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="w-4 h-4 shrink-0"
-                    aria-hidden="true"
+                <div className="flex items-center gap-2">
+                  {/* Mobile filter drawer button */}
+                  <button
+                    type="button"
+                    onClick={() => setIsFilterOpen(true)}
+                    className="md:hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 hover:bg-stone-100 dark:hover:bg-zinc-800 text-sm font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/25 dark:focus:border-zinc-400"
                   >
-                    <line x1="21" x2="14" y1="4" y2="4" />
-                    <line x1="10" x2="3" y1="4" y2="4" />
-                    <line x1="21" x2="12" y1="12" y2="12" />
-                    <line x1="8" x2="3" y1="12" y2="12" />
-                    <line x1="21" x2="16" y1="20" y2="20" />
-                    <line x1="12" x2="3" y1="20" y2="20" />
-                    <line x1="14" x2="14" y1="2" y2="6" />
-                    <line x1="8" x2="8" y1="10" y2="14" />
-                    <line x1="16" x2="16" y1="18" y2="22" />
-                  </svg>
-                  <span>Filters</span>
-                  {activeFilterCount > 0 && (
-                    <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs font-semibold">
-                      {activeFilterCount}
-                    </span>
-                  )}
-                </button>
+                    {/* Filter sliders icon */}
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="w-4 h-4 shrink-0"
+                      aria-hidden="true"
+                    >
+                      <line x1="21" x2="14" y1="4" y2="4" />
+                      <line x1="10" x2="3" y1="4" y2="4" />
+                      <line x1="21" x2="12" y1="12" y2="12" />
+                      <line x1="8" x2="3" y1="12" y2="12" />
+                      <line x1="21" x2="16" y1="20" y2="20" />
+                      <line x1="12" x2="3" y1="20" y2="20" />
+                      <line x1="14" x2="14" y1="2" y2="6" />
+                      <line x1="8" x2="8" y1="10" y2="14" />
+                      <line x1="16" x2="16" y1="18" y2="22" />
+                    </svg>
+                    <span>Filters</span>
+                    {activeFilterCount > 0 && (
+                      <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs font-semibold">
+                        {activeFilterCount}
+                      </span>
+                    )}
+                  </button>
+
+                  {/* Desktop sidebar collapse toggle */}
+                  <button
+                    type="button"
+                    onClick={() => setIsSidebarOpen((prev) => !prev)}
+                    aria-expanded={isSidebarOpen}
+                    className="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 hover:bg-stone-100 dark:hover:bg-zinc-800 text-sm font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/25 dark:focus:border-zinc-400"
+                  >
+                    {/* Sidebar panel icon */}
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="w-4 h-4 shrink-0"
+                      aria-hidden="true"
+                    >
+                      <rect width="18" height="18" x="3" y="3" rx="2" />
+                      <path d="M9 3v18" />
+                    </svg>
+                    <span>{isSidebarOpen ? "Hide filters" : "Show filters"}</span>
+                    {!isSidebarOpen && activeFilterCount > 0 && (
+                      <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs font-semibold">
+                        {activeFilterCount}
+                      </span>
+                    )}
+                  </button>
+                </div>
 
                 <p className="text-sm text-stone-600 dark:text-zinc-400">
-                  Showing {productCountLabel}
+                  {resultsText}
                 </p>
               </div>
 
@@ -269,21 +363,29 @@ function CatalogContent() {
                   </button>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                  {filteredProducts.map((product) => {
-                    const inCart = cart.items.find(
-                      (item) => item.id === product.id
-                    );
-                    return (
-                      <ProductCard
-                        key={product.id}
-                        product={product}
-                        onAddToCart={cart.addItem}
-                        quantityInCart={inCart ? inCart.quantity : 0}
-                      />
-                    );
-                  })}
-                </div>
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    {paginatedProducts.map((product) => {
+                      const inCart = cart.items.find(
+                        (item) => item.id === product.id
+                      );
+                      return (
+                        <ProductCard
+                          key={product.id}
+                          product={product}
+                          onAddToCart={cart.addItem}
+                          quantityInCart={inCart ? inCart.quantity : 0}
+                        />
+                      );
+                    })}
+                  </div>
+
+                  <Pagination
+                    currentPage={safePage}
+                    totalPages={totalPages}
+                    onPageChange={handlePageChange}
+                  />
+                </>
               )}
             </div>
           </div>
@@ -323,10 +425,10 @@ function CatalogContent() {
                 onToggleCategory={handleToggleCategory}
                 minPrice={minPrice}
                 maxPrice={maxPrice}
-                onMinPriceChange={setMinPrice}
-                onMaxPriceChange={setMaxPrice}
+                onMinPriceChange={handleMinPriceChange}
+                onMaxPriceChange={handleMaxPriceChange}
                 sortBy={sortBy}
-                onSortChange={setSortBy}
+                onSortChange={handleSortChange}
                 onClearFilters={handleClearFilters}
               />
             </div>
