@@ -47,6 +47,19 @@ function CatalogContent() {
   const { products, categories, loading, error, retry } = useProducts();
   const cart = useCart();
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+
+  // Close the mobile filter drawer on Escape key
+  useEffect(() => {
+    if (!isFilterOpen) return;
+
+    function handleKeyDown(e) {
+      if (e.key === "Escape") setIsFilterOpen(false);
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isFilterOpen]);
 
   useEffect(() => {
     const params = new URLSearchParams();
@@ -101,55 +114,87 @@ function CatalogContent() {
     setSortBy("");
   }
 
+  const activeFilterCount =
+    selectedCategories.length +
+    (minPrice !== "" ? 1 : 0) +
+    (maxPrice !== "" ? 1 : 0) +
+    (sortBy ? 1 : 0);
 
-  
+  const productCountLabel =
+    filteredProducts.length === 1
+      ? "1 product"
+      : `${filteredProducts.length} products`;
+
   return (
-    <main className="p-6 max-w-7xl mx-auto w-full">
-      <header className="flex items-center justify-between gap-4 mb-6">
-        <h1 className="text-2xl font-bold text-stone-900 dark:text-zinc-100">
-          Product Catalog
-        </h1>
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
-          <button
-            type="button"
-            onClick={() => setIsCartOpen(true)}
-            className="px-4 py-2 rounded border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 hover:bg-stone-100 dark:hover:bg-zinc-800 text-sm font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/25 dark:focus:border-zinc-400"
-          >
-            Cart ({cart.itemCount})
-          </button>
-        </div>
-      </header>
+    <>
+      <header className="sticky top-0 z-30 w-full bg-stone-100/90 dark:bg-zinc-950/90 backdrop-blur-md border-b border-stone-200 dark:border-zinc-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap md:flex-nowrap items-center justify-between gap-3 md:gap-6">
+          <h1 className="text-lg sm:text-2xl font-bold tracking-tight text-stone-900 dark:text-zinc-100 shrink-0">
+            Product Catalog
+          </h1>
 
-      {loading ? (
-        <div role="status" aria-label="Loading products">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {Array.from({ length: 8 }).map((_, index) => (
-              <ProductCardSkeleton key={index} />
-            ))}
-          </div>
-        </div>
-      ) : error ? (
-        <div className="rounded-xl border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 p-6 max-w-md mx-auto my-8 text-center flex flex-col items-center gap-3 shadow-sm">
-          <p className="text-sm font-medium text-rose-600 dark:text-rose-400">
-            Error: {error}
-          </p>
-          <button
-            type="button"
-            onClick={retry}
-            className="px-4 py-2 rounded-lg border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 hover:bg-stone-100 dark:hover:bg-zinc-800 text-sm font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/25 dark:focus:border-zinc-400"
-          >
-            Retry
-          </button>
-        </div>
-      ) : (
-        <>
-          <div className="mb-6">
+          <div className="order-3 md:order-2 w-full md:flex-1 md:max-w-lg">
             <SearchBar value={search} onChange={setSearch} />
           </div>
 
+          <div className="order-2 md:order-3 flex items-center gap-2 shrink-0">
+            <ThemeToggle />
+            <button
+              type="button"
+              onClick={() => setIsCartOpen(true)}
+              className="inline-flex items-center gap-2 px-3 py-2 rounded border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 hover:bg-stone-100 dark:hover:bg-zinc-800 text-sm font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/25 dark:focus:border-zinc-400"
+            >
+              {/* Shopping cart icon */}
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="w-4 h-4 shrink-0"
+                aria-hidden="true"
+              >
+                <circle cx="8" cy="21" r="1" />
+                <circle cx="19" cy="21" r="1" />
+                <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+              </svg>
+              <span>Cart</span>
+              <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs font-semibold">
+                {cart.itemCount}
+              </span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 flex-1">
+        {loading ? (
+          <div role="status" aria-label="Loading products">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              {Array.from({ length: 8 }).map((_, index) => (
+                <ProductCardSkeleton key={index} />
+              ))}
+            </div>
+          </div>
+        ) : error ? (
+          <div className="rounded-xl border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 p-6 max-w-md mx-auto my-8 text-center flex flex-col items-center gap-3 shadow-sm">
+            <p className="text-sm font-medium text-rose-600 dark:text-rose-400">
+              Error: {error}
+            </p>
+            <button
+              type="button"
+              onClick={retry}
+              className="px-4 py-2 rounded-lg border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 hover:bg-stone-100 dark:hover:bg-zinc-800 text-sm font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/25 dark:focus:border-zinc-400"
+            >
+              Retry
+            </button>
+          </div>
+        ) : (
           <div className="flex flex-col md:flex-row gap-6">
-            <div className="md:w-64 shrink-0">
+            {/* Desktop sticky filter sidebar */}
+            <div className="hidden md:block md:w-64 shrink-0 sticky top-24 self-start">
               <FilterPanel
                 categories={categories}
                 selectedCategories={selectedCategories}
@@ -164,7 +209,49 @@ function CatalogContent() {
               />
             </div>
 
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
+              {/* Compact toolbar: mobile filter trigger + results count */}
+              <div className="flex items-center justify-between gap-3 mb-4">
+                <button
+                  type="button"
+                  onClick={() => setIsFilterOpen(true)}
+                  className="md:hidden inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 hover:bg-stone-100 dark:hover:bg-zinc-800 text-sm font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/25 dark:focus:border-zinc-400"
+                >
+                  {/* Filter sliders icon */}
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="w-4 h-4 shrink-0"
+                    aria-hidden="true"
+                  >
+                    <line x1="21" x2="14" y1="4" y2="4" />
+                    <line x1="10" x2="3" y1="4" y2="4" />
+                    <line x1="21" x2="12" y1="12" y2="12" />
+                    <line x1="8" x2="3" y1="12" y2="12" />
+                    <line x1="21" x2="16" y1="20" y2="20" />
+                    <line x1="12" x2="3" y1="20" y2="20" />
+                    <line x1="14" x2="14" y1="2" y2="6" />
+                    <line x1="8" x2="8" y1="10" y2="14" />
+                    <line x1="16" x2="16" y1="18" y2="22" />
+                  </svg>
+                  <span>Filters</span>
+                  {activeFilterCount > 0 && (
+                    <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs font-semibold">
+                      {activeFilterCount}
+                    </span>
+                  )}
+                </button>
+
+                <p className="text-sm text-stone-600 dark:text-zinc-400">
+                  Showing {productCountLabel}
+                </p>
+              </div>
+
               {filteredProducts.length === 0 ? (
                 <div className="rounded-xl border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 py-12 px-6 text-center shadow-sm">
                   <p className="text-stone-900 dark:text-zinc-100 font-medium mb-1">
@@ -200,7 +287,61 @@ function CatalogContent() {
               )}
             </div>
           </div>
-        </>
+        )}
+      </main>
+
+      {/* Mobile slide-over filter drawer */}
+      {isFilterOpen && (
+        <div
+          className="md:hidden fixed inset-0 z-50 flex bg-black/50"
+          onClick={() => setIsFilterOpen(false)}
+        >
+          <aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="Filters"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xs h-full bg-stone-100 dark:bg-zinc-950 flex flex-col shadow-xl border-r border-stone-200 dark:border-zinc-800"
+          >
+            <div className="flex items-center justify-between px-4 py-3 bg-white dark:bg-zinc-900 border-b border-stone-200 dark:border-zinc-800">
+              <h2 className="text-base font-semibold text-stone-900 dark:text-zinc-100">
+                Filters
+              </h2>
+              <button
+                type="button"
+                onClick={() => setIsFilterOpen(false)}
+                className="px-2.5 py-1 text-sm border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 rounded hover:bg-stone-100 dark:hover:bg-zinc-800 cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/25 dark:focus:border-zinc-400"
+              >
+                Close
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-4">
+              <FilterPanel
+                categories={categories}
+                selectedCategories={selectedCategories}
+                onToggleCategory={handleToggleCategory}
+                minPrice={minPrice}
+                maxPrice={maxPrice}
+                onMinPriceChange={setMinPrice}
+                onMaxPriceChange={setMaxPrice}
+                sortBy={sortBy}
+                onSortChange={setSortBy}
+                onClearFilters={handleClearFilters}
+              />
+            </div>
+
+            <div className="bg-white dark:bg-zinc-900 border-t border-stone-200 dark:border-zinc-800 p-4">
+              <button
+                type="button"
+                onClick={() => setIsFilterOpen(false)}
+                className="w-full py-2.5 px-4 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-sm font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-zinc-100/25"
+              >
+                Show {productCountLabel}
+              </button>
+            </div>
+          </aside>
+        </div>
       )}
 
       <CartDrawer
@@ -217,7 +358,7 @@ function CatalogContent() {
         onApplyCoupon={cart.applyCoupon}
         onRemoveCoupon={cart.removeCoupon}
       />
-    </main>
+    </>
   );
 }
 
@@ -225,9 +366,11 @@ export default function Home() {
   return (
     <Suspense
       fallback={
-        <p className="p-6 text-stone-600 dark:text-zinc-400">
-          Loading catalog...
-        </p>
+        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6">
+          <p className="text-sm text-stone-600 dark:text-zinc-400">
+            Loading catalog...
+          </p>
+        </div>
       }
     >
       <CatalogContent />
