@@ -138,6 +138,8 @@ export function useCart() {
             title: product.title,
             price: product.price,
             thumbnail: product.thumbnail,
+            brand: product.brand || "",
+            category: product.category || "",
             stock: product.stock,
             quantity: 1,
           },
