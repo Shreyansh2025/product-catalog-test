@@ -5,6 +5,7 @@ export function ProductModal({
   product,
   onClose,
   onAddToCart,
+  onTagClick,
   quantityInCart = 0,
 }) {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
@@ -55,11 +56,29 @@ export function ProductModal({
     ? product.category.replaceAll("-", " ")
     : "";
 
+  const dimensionsLabel =
+    product.dimensions &&
+    product.dimensions.width != null &&
+    product.dimensions.height != null &&
+    product.dimensions.depth != null
+      ? `${product.dimensions.width} × ${product.dimensions.height} × ${product.dimensions.depth}`
+      : "";
+
   const detailItems = [
+    { label: "Brand", value: product.brand },
+    { label: "SKU", value: product.sku },
     { label: "Shipping", value: product.shippingInformation },
     { label: "Warranty", value: product.warrantyInformation },
     { label: "Returns", value: product.returnPolicy },
+    { label: "Dimensions", value: dimensionsLabel },
+    {
+      label: "Weight",
+      value: product.weight != null ? String(product.weight) : "",
+    },
   ].filter((item) => Boolean(item.value));
+
+  const tags = Array.isArray(product.tags) ? product.tags.filter(Boolean) : [];
+  const reviews = Array.isArray(product.reviews) ? product.reviews : [];
 
   return (
     <>
@@ -226,14 +245,29 @@ export function ProductModal({
                 </p>
               )}
 
+              {tags.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {tags.map((tag) => (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() => onTagClick?.(tag)}
+                      className="px-2.5 py-0.5 rounded-full border border-stone-200 dark:border-zinc-800 bg-stone-50 dark:bg-zinc-950 text-stone-600 dark:text-zinc-400 hover:bg-stone-100 dark:hover:bg-zinc-800 hover:text-stone-900 dark:hover:text-zinc-100 text-xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-zinc-100/25"
+                    >
+                      #{tag}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               {detailItems.length > 0 && (
-                <dl className="mt-4 pt-4 border-t border-stone-200 dark:border-zinc-800 space-y-1.5 text-xs">
+                <dl className="mt-4 pt-4 border-t border-stone-200 dark:border-zinc-800 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-xs">
                   {detailItems.map((item) => (
-                    <div key={item.label} className="flex gap-2">
-                      <dt className="font-medium text-stone-700 dark:text-zinc-300 shrink-0">
-                        {item.label}:
+                    <div key={item.label}>
+                      <dt className="font-medium text-stone-500 dark:text-zinc-400">
+                        {item.label}
                       </dt>
-                      <dd className="text-stone-600 dark:text-zinc-400">
+                      <dd className="mt-0.5 text-stone-900 dark:text-zinc-100">
                         {item.value}
                       </dd>
                     </div>
@@ -259,6 +293,60 @@ export function ProductModal({
               </div>
             </div>
           </div>
+
+          {reviews.length > 0 && (
+            <div className="border-t border-stone-200 dark:border-zinc-800 px-5 sm:px-6 py-5">
+              <h3 className="text-sm font-semibold text-stone-900 dark:text-zinc-100 mb-3">
+                Customer Reviews ({reviews.length})
+              </h3>
+
+              <div className="space-y-3">
+                {reviews.map((review, index) => {
+                  const formattedDate =
+                    review.date && !Number.isNaN(Date.parse(review.date))
+                      ? new Date(review.date).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        })
+                      : "";
+
+                  return (
+                    <div
+                      key={`${review.reviewerName || "review"}-${index}`}
+                      className="rounded-xl border border-stone-200 dark:border-zinc-800 bg-stone-50/70 dark:bg-zinc-950/60 p-3"
+                    >
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="font-medium text-stone-900 dark:text-zinc-100">
+                          {review.reviewerName || "Customer"}
+                        </span>
+                        <div className="flex items-center gap-2 text-stone-500 dark:text-zinc-400">
+                          <span className="inline-flex items-center gap-1 font-medium text-stone-700 dark:text-zinc-300">
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              viewBox="0 0 24 24"
+                              fill="currentColor"
+                              className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0"
+                              aria-hidden="true"
+                            >
+                              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                            </svg>
+                            {Number(review.rating || 0).toFixed(1)}
+                          </span>
+                          {formattedDate && <span>{formattedDate}</span>}
+                        </div>
+                      </div>
+                      {review.comment && (
+                        <p className="mt-1.5 text-xs leading-relaxed text-stone-600 dark:text-zinc-300">
+                          {review.comment}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

@@ -15,6 +15,11 @@ import { Pagination } from "@/components/Pagination";
 import { ProductModal } from "@/components/ProductModal";
 
 const VALID_SORTS = ["price-asc", "price-desc", "rating-desc"];
+const SORT_LABELS = {
+  "price-asc": "Price: Low to High",
+  "price-desc": "Price: High to Low",
+  "rating-desc": "Rating: High to Low",
+};
 const ITEMS_PER_PAGE = 12;
 
 function parsePriceParam(value) {
@@ -63,17 +68,34 @@ function CatalogContent() {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [toast, setToast] = useState(null);
 
   useEffect(() => {
     if (!isFilterOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
     function handleKeyDown(e) {
       if (e.key === "Escape") setIsFilterOpen(false);
     }
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [isFilterOpen]);
+
+  useEffect(() => {
+    if (!toast) return;
+
+    const timer = setTimeout(() => {
+      setToast(null);
+    }, 2500);
+
+    return () => clearTimeout(timer);
+  }, [toast]);
 
   const filteredProducts = useMemo(
     () =>
@@ -182,11 +204,54 @@ function CatalogContent() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  function handleAddToCart(product) {
+    cart.addItem(product);
+    setToast({ id: Date.now(), title: product.title });
+  }
+
   const activeFilterCount =
     selectedCategories.length +
     (minPrice !== "" ? 1 : 0) +
     (maxPrice !== "" ? 1 : 0) +
     (sortBy ? 1 : 0);
+
+  const activeChips = [];
+  if (search.trim()) {
+    activeChips.push({
+      key: "search",
+      label: `Search: "${search.trim()}"`,
+      onRemove: () => handleSearchChange(""),
+    });
+  }
+  selectedCategories.forEach((cat) => {
+    activeChips.push({
+      key: `cat-${cat}`,
+      label: cat.replaceAll("-", " "),
+      capitalize: true,
+      onRemove: () => handleToggleCategory(cat),
+    });
+  });
+  if (String(minPrice).trim() !== "") {
+    activeChips.push({
+      key: "min",
+      label: `Min: $${String(minPrice).trim()}`,
+      onRemove: () => handleMinPriceChange(""),
+    });
+  }
+  if (String(maxPrice).trim() !== "") {
+    activeChips.push({
+      key: "max",
+      label: `Max: $${String(maxPrice).trim()}`,
+      onRemove: () => handleMaxPriceChange(""),
+    });
+  }
+  if (sortBy && SORT_LABELS[sortBy]) {
+    activeChips.push({
+      key: "sort",
+      label: `Sort: ${SORT_LABELS[sortBy]}`,
+      onRemove: () => handleSortChange(""),
+    });
+  }
 
   const productCountLabel =
     filteredProducts.length === 1
@@ -356,6 +421,40 @@ function CatalogContent() {
                 </p>
               </div>
 
+              {activeChips.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2 mb-4">
+                  {activeChips.map((chip) => (
+                    <button
+                      key={chip.key}
+                      type="button"
+                      onClick={chip.onRemove}
+                      aria-label={`Remove filter ${chip.label}`}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-700 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800 text-xs font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-zinc-100/25"
+                    >
+                      <span className={chip.capitalize ? "capitalize" : undefined}>
+                        {chip.label}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="text-stone-400 dark:text-zinc-500"
+                      >
+                        ×
+                      </span>
+                    </button>
+                  ))}
+
+                  {activeChips.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={handleClearFilters}
+                      className="text-xs font-medium text-rose-600 dark:text-rose-400 hover:underline px-1.5 py-1 cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-zinc-100/25 rounded"
+                    >
+                      Clear all
+                    </button>
+                  )}
+                </div>
+              )}
+
               {filteredProducts.length === 0 ? (
                 <div className="rounded-xl border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 py-12 px-6 text-center shadow-sm">
                   <p className="text-stone-900 dark:text-zinc-100 font-medium mb-1">
@@ -383,7 +482,7 @@ function CatalogContent() {
                         <ProductCard
                           key={product.id}
                           product={product}
-                          onAddToCart={cart.addItem}
+                          onAddToCart={handleAddToCart}
                           onSelect={setSelectedProduct}
                           quantityInCart={inCart ? inCart.quantity : 0}
                         />
@@ -428,7 +527,7 @@ function CatalogContent() {
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-4">
+            <div className="flex-1 overflow-y-auto overscroll-contain p-4">
               <FilterPanel
                 inDrawer
                 categories={categories}
@@ -462,12 +561,52 @@ function CatalogContent() {
           key={selectedProduct.id}
           product={selectedProduct}
           onClose={() => setSelectedProduct(null)}
-          onAddToCart={cart.addItem}
+          onAddToCart={handleAddToCart}
+          onTagClick={(tag) => {
+            handleSearchChange(tag);
+            setSelectedProduct(null);
+          }}
           quantityInCart={
             cart.items.find((item) => item.id === selectedProduct.id)
               ?.quantity || 0
           }
         />
+      )}
+
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-4 right-4 z-[70] max-w-sm flex items-center gap-3 rounded-xl border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 px-4 py-3 shadow-lg"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0"
+            aria-hidden="true"
+          >
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+          <p className="text-sm truncate">
+            Added <span className="font-medium">{toast.title}</span>
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setToast(null);
+              setSelectedProduct(null);
+              setIsCartOpen(true);
+            }}
+            className="shrink-0 text-xs font-semibold text-stone-900 dark:text-zinc-100 underline underline-offset-2 hover:opacity-80 cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-zinc-100/25 rounded"
+          >
+            View Cart
+          </button>
+        </div>
       )}
 
       <CartDrawer

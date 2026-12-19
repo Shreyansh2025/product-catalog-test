@@ -6,9 +6,16 @@ export function filterProducts(
   const query = search.trim().toLowerCase();
 
   if (query) {
-    result = result.filter((product) =>
-      product.title.toLowerCase().includes(query)
-    );
+    result = result.filter((product) => {
+      const inTitle = product.title.toLowerCase().includes(query);
+      const inBrand = product.brand
+        ? product.brand.toLowerCase().includes(query)
+        : false;
+      const inTags = Array.isArray(product.tags)
+        ? product.tags.some((tag) => tag.toLowerCase().includes(query))
+        : false;
+      return inTitle || inBrand || inTags;
+    });
   }
 
   if (selectedCategories.length > 0) {
