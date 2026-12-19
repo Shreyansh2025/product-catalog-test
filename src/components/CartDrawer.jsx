@@ -160,7 +160,7 @@ export function CartDrawer({
                     )}
 
                     <p className="mt-1 text-xs text-stone-600 dark:text-zinc-400">
-                      ${item.price.toFixed(2)} each
+                      ${item.price.toFixed(2)} each · {item.stock} in stock
                     </p>
 
                     <div className="mt-2.5 flex items-center justify-between gap-2">

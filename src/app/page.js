@@ -46,6 +46,8 @@ function CatalogContent() {
   const [maxPrice, setMaxPrice] = useState(() =>
     parsePriceParam(searchParams.get("max"))
   );
+  const debouncedMinPrice = useDebounce(minPrice, 300);
+  const debouncedMaxPrice = useDebounce(maxPrice, 300);
   const [sortBy, setSortBy] = useState(() => {
     const param = searchParams.get("sort");
     return VALID_SORTS.includes(param) ? param : "";
@@ -76,11 +78,18 @@ function CatalogContent() {
       filterProducts(products, {
         search: debouncedSearch,
         selectedCategories,
-        minPrice,
-        maxPrice,
+        minPrice: debouncedMinPrice,
+        maxPrice: debouncedMaxPrice,
         sortBy,
       }),
-    [products, debouncedSearch, selectedCategories, minPrice, maxPrice, sortBy]
+    [
+      products,
+      debouncedSearch,
+      selectedCategories,
+      debouncedMinPrice,
+      debouncedMaxPrice,
+      sortBy,
+    ]
   );
 
   const totalPages = Math.max(
@@ -103,8 +112,12 @@ function CatalogContent() {
     if (selectedCategories.length > 0) {
       params.set("categories", selectedCategories.join(","));
     }
-    if (String(minPrice).trim() !== "") params.set("min", String(minPrice).trim());
-    if (String(maxPrice).trim() !== "") params.set("max", String(maxPrice).trim());
+    if (String(debouncedMinPrice).trim() !== "") {
+      params.set("min", String(debouncedMinPrice).trim());
+    }
+    if (String(debouncedMaxPrice).trim() !== "") {
+      params.set("max", String(debouncedMaxPrice).trim());
+    }
     if (sortBy) params.set("sort", sortBy);
     if (pageForUrl > 1) params.set("page", String(pageForUrl));
 
@@ -117,8 +130,8 @@ function CatalogContent() {
   }, [
     debouncedSearch,
     selectedCategories,
-    minPrice,
-    maxPrice,
+    debouncedMinPrice,
+    debouncedMaxPrice,
     sortBy,
     pageForUrl,
     router,
@@ -251,7 +264,10 @@ function CatalogContent() {
         ) : (
           <div className="flex flex-col md:flex-row gap-6">
             {isSidebarOpen && (
-              <div className="hidden md:block md:w-64 shrink-0 sticky top-24 self-start">
+              <aside
+                aria-label="Product filters"
+                className="hidden md:block md:w-60 lg:w-64 shrink-0 sticky top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto"
+              >
                 <FilterPanel
                   categories={categories}
                   selectedCategories={selectedCategories}
@@ -264,7 +280,7 @@ function CatalogContent() {
                   onSortChange={handleSortChange}
                   onClearFilters={handleClearFilters}
                 />
-              </div>
+              </aside>
             )}
 
             <div className="flex-1 min-w-0">
@@ -394,16 +410,16 @@ function CatalogContent() {
             aria-modal="true"
             aria-label="Filters"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xs h-full bg-stone-100 dark:bg-zinc-950 flex flex-col shadow-xl border-r border-stone-200 dark:border-zinc-800"
+            className="w-[88vw] max-w-sm h-full bg-white dark:bg-zinc-900 flex flex-col shadow-xl border-r border-stone-200 dark:border-zinc-800"
           >
-            <div className="flex items-center justify-between px-4 py-3 bg-white dark:bg-zinc-900 border-b border-stone-200 dark:border-zinc-800">
+            <div className="flex items-center justify-between px-4 py-3.5 bg-white dark:bg-zinc-900 border-b border-stone-200 dark:border-zinc-800">
               <h2 className="text-base font-semibold text-stone-900 dark:text-zinc-100">
                 Filters
               </h2>
               <button
                 type="button"
                 onClick={() => setIsFilterOpen(false)}
-                className="px-2.5 py-1 text-sm border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 rounded hover:bg-stone-100 dark:hover:bg-zinc-800 cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/25 dark:focus:border-zinc-400"
+                className="px-2.5 py-1 text-sm border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 rounded-lg hover:bg-stone-100 dark:hover:bg-zinc-800 cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/25 dark:focus:border-zinc-400"
               >
                 Close
               </button>
@@ -411,6 +427,7 @@ function CatalogContent() {
 
             <div className="flex-1 overflow-y-auto p-4">
               <FilterPanel
+                inDrawer
                 categories={categories}
                 selectedCategories={selectedCategories}
                 onToggleCategory={handleToggleCategory}
@@ -459,7 +476,7 @@ export default function Home() {
   return (
     <Suspense
       fallback={
-        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6">
+        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 flex-1">
           <p className="text-sm text-stone-600 dark:text-zinc-400">
             Loading catalog...
           </p>

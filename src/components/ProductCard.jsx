@@ -58,18 +58,32 @@ export default function ProductCard({
         {product.title}
       </h2>
 
-      <div className="mt-2 flex items-center gap-1 text-sm text-stone-600 dark:text-zinc-400">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="currentColor"
-          className="w-4 h-4 text-amber-500 fill-amber-500 shrink-0"
-          aria-hidden="true"
+      <div className="mt-2 flex items-center justify-between gap-2 text-sm">
+        <div className="flex items-center gap-1 text-stone-600 dark:text-zinc-400">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            className="w-4 h-4 text-amber-500 fill-amber-500 shrink-0"
+            aria-hidden="true"
+          >
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          </svg>
+          <span className="font-medium">
+            {Number(product.rating || 0).toFixed(1)}
+          </span>
+        </div>
+
+        <span
+          className={`text-xs font-medium ${
+            isOutOfStock
+              ? "text-rose-600 dark:text-rose-400"
+              : isLowStock
+                ? "text-amber-600 dark:text-amber-400"
+                : "text-emerald-600 dark:text-emerald-400"
+          }`}
         >
-          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-        </svg>
-        <span className="font-medium">
-          {Number(product.rating || 0).toFixed(1)}
+          {isOutOfStock ? "Out of stock" : `${product.stock} in stock`}
         </span>
       </div>
 
