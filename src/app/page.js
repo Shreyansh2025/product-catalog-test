@@ -14,11 +14,12 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { Pagination } from "@/components/Pagination";
 import { ProductModal } from "@/components/ProductModal";
 
-const VALID_SORTS = ["price-asc", "price-desc", "rating-desc"];
+const VALID_SORTS = ["price-asc", "price-desc", "rating-desc","fastest"];
 const SORT_LABELS = {
   "price-asc": "Price: Low to High",
   "price-desc": "Price: High to Low",
   "rating-desc": "Rating: High to Low",
+  "fastest": "Fastest Delivery",
 };
 const ITEMS_PER_PAGE = 12;
 
@@ -577,7 +578,7 @@ function CatalogContent() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-4 right-4 z-[70] max-w-sm flex items-center gap-3 rounded-xl border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 px-4 py-3 shadow-lg"
+          className="fixed bottom-4 right-4 z-70 max-w-sm flex items-center gap-3 rounded-xl border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 px-4 py-3 shadow-lg"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"

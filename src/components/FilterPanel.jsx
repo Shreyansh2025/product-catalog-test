@@ -38,6 +38,7 @@ export function FilterPanel({
           <option value="price-asc">Price: Low to High</option>
           <option value="price-desc">Price: High to Low</option>
           <option value="rating-desc">Rating: High to Low</option>
+          <option value="fastest">Fastest delivery</option>
         </select>
       </div>
 

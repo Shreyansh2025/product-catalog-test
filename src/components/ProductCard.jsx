@@ -58,7 +58,7 @@ export default function ProductCard({
         )}
       </div>
 
-      <h2 className="mt-1 text-sm font-semibold leading-5 text-stone-900 dark:text-zinc-100 min-h-[2.5rem]">
+      <h2 className="mt-1 text-sm font-semibold leading-5 text-stone-900 dark:text-zinc-100 min-h-10">
         <button
           type="button"
           onClick={(e) => {

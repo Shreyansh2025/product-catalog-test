@@ -1,3 +1,13 @@
+function getShippingDays(text){
+  if (text === "Ships overnight") return 1;
+  if(text === "Ships in 1-2 business days") return 2;
+  if(text === "Ships in 3-5 business days") return 3;
+  if(text === "Ships in 1 week")return 4;
+  if(text === "Ships in 2 weeks") return 5;
+  if(text === "Ships in 1 month") return 6;
+  return 999;
+}
+
 export function filterProducts(
   products,
   { search = "", selectedCategories = [], minPrice = "", maxPrice = "", sortBy = "" } = {}
@@ -44,6 +54,12 @@ export function filterProducts(
     result.sort((a, b) => b.price - a.price);
   } else if (sortBy === "rating-desc") {
     result.sort((a, b) => b.rating - a.rating);
+  } else if (sortBy === "fastest") {
+    result.sort(
+      (a, b) =>
+        getShippingDays(a.shippingInformation) -
+        getShippingDays(b.shippingInformation)
+    );
   }
 
   return result;
