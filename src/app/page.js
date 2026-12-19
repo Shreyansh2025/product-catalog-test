@@ -2,6 +2,7 @@
 import { useState, useMemo, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import ProductCard from "@/components/ProductCard";
+import { ProductCardSkeleton } from "@/components/ProductCardSkeleton";
 import { SearchBar } from "@/components/SearchBar";
 import { FilterPanel } from "@/components/FilterPanel";
 import { useProducts } from "@/hooks/useProducts";
@@ -9,6 +10,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { filterProducts } from "@/utils/filterProducts";
 import { useCart } from "@/hooks/useCart";
 import { CartDrawer } from "@/components/CartDrawer";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const VALID_SORTS = ["price-asc", "price-desc", "rating-desc"];
 
@@ -101,83 +103,105 @@ function CatalogContent() {
 
 
   
-  if (loading) return <p className="p-6">Loading products...</p>;
-  if (error) {
-    return (
-      <div className="p-6 flex flex-col items-start gap-3">
-        <p className="text-red-600">Error: {error}</p>
-        <button
-          onClick={retry}
-          className="px-4 py-2 rounded border border-gray-300 bg-white text-gray-900 hover:bg-gray-100 cursor-pointer"
-        >
-          Retry
-        </button>
-      </div>
-    );
-  }
-
   return (
     <main className="p-6 max-w-7xl mx-auto w-full">
-      <header className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold">Product Catalog</h1>
-        <button
-          type="button"
-          onClick={() => setIsCartOpen(true)}
-          className="px-4 py-2 rounded border border-gray-300 bg-white text-gray-900 hover:bg-gray-100 text-sm font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          Cart ({cart.itemCount})
-        </button>
+      <header className="flex items-center justify-between gap-4 mb-6">
+        <h1 className="text-2xl font-bold text-stone-900 dark:text-zinc-100">
+          Product Catalog
+        </h1>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setIsCartOpen(true)}
+            className="px-4 py-2 rounded border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 hover:bg-stone-100 dark:hover:bg-zinc-800 text-sm font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/25 dark:focus:border-zinc-400"
+          >
+            Cart ({cart.itemCount})
+          </button>
+        </div>
       </header>
 
-      <div className="mb-6">
-        <SearchBar value={search} onChange={setSearch} />
-      </div>
-
-      <div className="flex flex-col md:flex-row gap-6">
-        <div className="md:w-64 shrink-0">
-          <FilterPanel
-            categories={categories}
-            selectedCategories={selectedCategories}
-            onToggleCategory={handleToggleCategory}
-            minPrice={minPrice}
-            maxPrice={maxPrice}
-            onMinPriceChange={setMinPrice}
-            onMaxPriceChange={setMaxPrice}
-            sortBy={sortBy}
-            onSortChange={setSortBy}
-            onClearFilters={handleClearFilters}
-          />
+      {loading ? (
+        <div role="status" aria-label="Loading products">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {Array.from({ length: 8 }).map((_, index) => (
+              <ProductCardSkeleton key={index} />
+            ))}
+          </div>
         </div>
-
-        <div className="flex-1">
-          {filteredProducts.length === 0 ? (
-            <div className="py-12 text-center">
-              <p className="text-gray-500 mb-3">No products found.</p>
-              <button
-                type="button"
-                onClick={handleClearFilters}
-                className="px-4 py-2 rounded border border-gray-300 bg-white text-gray-900 hover:bg-gray-100 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                Clear filters
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-              {filteredProducts.map((product) => {
-                const inCart = cart.items.find((item) => item.id === product.id);
-                return (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    onAddToCart={cart.addItem}
-                    quantityInCart={inCart ? inCart.quantity : 0}
-                  />
-                );
-              })}
-            </div>
-          )}
+      ) : error ? (
+        <div className="rounded-xl border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 p-6 max-w-md mx-auto my-8 text-center flex flex-col items-center gap-3 shadow-sm">
+          <p className="text-sm font-medium text-rose-600 dark:text-rose-400">
+            Error: {error}
+          </p>
+          <button
+            type="button"
+            onClick={retry}
+            className="px-4 py-2 rounded-lg border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 hover:bg-stone-100 dark:hover:bg-zinc-800 text-sm font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/25 dark:focus:border-zinc-400"
+          >
+            Retry
+          </button>
         </div>
-      </div>
+      ) : (
+        <>
+          <div className="mb-6">
+            <SearchBar value={search} onChange={setSearch} />
+          </div>
+
+          <div className="flex flex-col md:flex-row gap-6">
+            <div className="md:w-64 shrink-0">
+              <FilterPanel
+                categories={categories}
+                selectedCategories={selectedCategories}
+                onToggleCategory={handleToggleCategory}
+                minPrice={minPrice}
+                maxPrice={maxPrice}
+                onMinPriceChange={setMinPrice}
+                onMaxPriceChange={setMaxPrice}
+                sortBy={sortBy}
+                onSortChange={setSortBy}
+                onClearFilters={handleClearFilters}
+              />
+            </div>
+
+            <div className="flex-1">
+              {filteredProducts.length === 0 ? (
+                <div className="rounded-xl border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 py-12 px-6 text-center shadow-sm">
+                  <p className="text-stone-900 dark:text-zinc-100 font-medium mb-1">
+                    No products found.
+                  </p>
+                  <p className="text-sm text-stone-600 dark:text-zinc-400 mb-4">
+                    Try adjusting your search or filters.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleClearFilters}
+                    className="px-4 py-2 rounded-lg border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 hover:bg-stone-100 dark:hover:bg-zinc-800 text-sm font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/25 dark:focus:border-zinc-400"
+                  >
+                    Clear filters
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                  {filteredProducts.map((product) => {
+                    const inCart = cart.items.find(
+                      (item) => item.id === product.id
+                    );
+                    return (
+                      <ProductCard
+                        key={product.id}
+                        product={product}
+                        onAddToCart={cart.addItem}
+                        quantityInCart={inCart ? inCart.quantity : 0}
+                      />
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </>
+      )}
 
       <CartDrawer
         isOpen={isCartOpen}
@@ -199,7 +223,13 @@ function CatalogContent() {
 
 export default function Home() {
   return (
-    <Suspense fallback={<p className="p-6">Loading catalog...</p>}>
+    <Suspense
+      fallback={
+        <p className="p-6 text-stone-600 dark:text-zinc-400">
+          Loading catalog...
+        </p>
+      }
+    >
       <CatalogContent />
     </Suspense>
   );
