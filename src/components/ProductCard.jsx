@@ -1,6 +1,7 @@
 export default function ProductCard({
   product,
   onAddToCart,
+  onSelect,
   quantityInCart = 0,
 }) {
   const isOutOfStock = product.stock <= 0;
@@ -15,7 +16,10 @@ export default function ProductCard({
     : null;
 
   return (
-    <div className="group flex flex-col bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 rounded-xl border border-stone-200/90 dark:border-zinc-800 hover:border-stone-300 dark:hover:border-zinc-700 p-4 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">
+    <div
+      onClick={() => onSelect?.(product)}
+      className="group flex flex-col bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 rounded-xl border border-stone-200/90 dark:border-zinc-800 hover:border-stone-300 dark:hover:border-zinc-700 p-4 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+    >
       <div className="relative h-48 bg-stone-50 dark:bg-white rounded-lg p-3 flex items-center justify-center overflow-hidden">
         {showDiscount && (
           <span className="absolute top-2 left-2 z-10 rounded-full bg-rose-600 text-white text-xs font-semibold px-2 py-0.5">
@@ -54,8 +58,17 @@ export default function ProductCard({
         )}
       </div>
 
-      <h2 className="mt-1 text-sm font-semibold leading-5 text-stone-900 dark:text-zinc-100 line-clamp-2 min-h-[2.5rem]">
-        {product.title}
+      <h2 className="mt-1 text-sm font-semibold leading-5 text-stone-900 dark:text-zinc-100 min-h-[2.5rem]">
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelect?.(product);
+          }}
+          className="text-left line-clamp-2 w-full cursor-pointer hover:underline focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-zinc-100/25 rounded"
+        >
+          {product.title}
+        </button>
       </h2>
 
       <div className="mt-2 flex items-center justify-between gap-2 text-sm">
@@ -108,7 +121,10 @@ export default function ProductCard({
         <button
           type="button"
           disabled={disabled}
-          onClick={() => onAddToCart(product)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onAddToCart(product);
+          }}
           className="w-full py-2 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 disabled:bg-stone-200 disabled:text-stone-500 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 text-sm font-medium cursor-pointer disabled:cursor-not-allowed transition-colors focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-zinc-100/25 focus:ring-offset-1"
         >
           {isOutOfStock

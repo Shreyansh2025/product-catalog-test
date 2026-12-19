@@ -12,6 +12,7 @@ import { useCart } from "@/hooks/useCart";
 import { CartDrawer } from "@/components/CartDrawer";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Pagination } from "@/components/Pagination";
+import { ProductModal } from "@/components/ProductModal";
 
 const VALID_SORTS = ["price-asc", "price-desc", "rating-desc"];
 const ITEMS_PER_PAGE = 12;
@@ -61,6 +62,7 @@ function CatalogContent() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [selectedProduct, setSelectedProduct] = useState(null);
 
   useEffect(() => {
     if (!isFilterOpen) return;
@@ -382,6 +384,7 @@ function CatalogContent() {
                           key={product.id}
                           product={product}
                           onAddToCart={cart.addItem}
+                          onSelect={setSelectedProduct}
                           quantityInCart={inCart ? inCart.quantity : 0}
                         />
                       );
@@ -452,6 +455,19 @@ function CatalogContent() {
             </div>
           </aside>
         </div>
+      )}
+
+      {selectedProduct && (
+        <ProductModal
+          key={selectedProduct.id}
+          product={selectedProduct}
+          onClose={() => setSelectedProduct(null)}
+          onAddToCart={cart.addItem}
+          quantityInCart={
+            cart.items.find((item) => item.id === selectedProduct.id)
+              ?.quantity || 0
+          }
+        />
       )}
 
       <CartDrawer
