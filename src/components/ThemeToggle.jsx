@@ -3,22 +3,17 @@
 import { useState, useEffect } from "react";
 
 export function ThemeToggle() {
-  // Start in dark mode to match the default "dark" class on <html>
   const [theme, setTheme] = useState("dark");
 
-  // On mount, check if the user previously chose light mode
   useEffect(() => {
     try {
       const savedTheme = localStorage.getItem("theme");
       if (savedTheme === "light") {
-        // Sync saved browser preference once after hydration
         // eslint-disable-next-line react-hooks/set-state-in-effect
         setTheme("light");
         document.documentElement.classList.remove("dark");
       }
-    } catch {
-      // Ignore storage errors in restricted browsing modes
-    }
+    } catch {}
   }, []);
 
   function handleToggle() {
@@ -27,9 +22,7 @@ export function ThemeToggle() {
     document.documentElement.classList.toggle("dark", nextTheme === "dark");
     try {
       localStorage.setItem("theme", nextTheme);
-    } catch {
-      // Ignore storage errors in restricted browsing modes
-    }
+    } catch {}
   }
 
   const isDark = theme === "dark";
@@ -42,7 +35,6 @@ export function ThemeToggle() {
       className="inline-flex items-center gap-2 px-3 py-2 rounded border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 hover:bg-stone-100 dark:hover:bg-zinc-800 text-sm font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/25 dark:focus:border-zinc-400"
     >
       {isDark ? (
-        // Sun icon shown in dark mode
         <svg
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 24 24"
@@ -65,7 +57,6 @@ export function ThemeToggle() {
           <path d="m19.07 4.93-1.41 1.41" />
         </svg>
       ) : (
-        // Moon icon shown in light mode
         <svg
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 24 24"

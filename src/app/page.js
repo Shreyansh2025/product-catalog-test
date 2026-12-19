@@ -60,7 +60,6 @@ function CatalogContent() {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
-  // Close the mobile filter drawer on Escape key
   useEffect(() => {
     if (!isFilterOpen) return;
 
@@ -94,7 +93,7 @@ function CatalogContent() {
     startIndex,
     startIndex + ITEMS_PER_PAGE
   );
-  // Keep the URL page intact while initial products are still loading
+  // Preserve URL page while loading
   const pageForUrl = loading ? currentPage : safePage;
 
   useEffect(() => {
@@ -182,7 +181,7 @@ function CatalogContent() {
   const resultsText =
     filteredProducts.length === 0
       ? "Showing 0 products"
-      : `Showing ${startIndex + 1}–${startIndex + paginatedProducts.length} of ${productCountLabel}`;
+      : `Showing ${startIndex + 1}-${startIndex + paginatedProducts.length} of ${productCountLabel}`;
 
   return (
     <>
@@ -203,7 +202,6 @@ function CatalogContent() {
               onClick={() => setIsCartOpen(true)}
               className="inline-flex items-center gap-2 px-3 py-2 rounded border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 hover:bg-stone-100 dark:hover:bg-zinc-800 text-sm font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/25 dark:focus:border-zinc-400"
             >
-              {/* Shopping cart icon */}
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
@@ -252,7 +250,6 @@ function CatalogContent() {
           </div>
         ) : (
           <div className="flex flex-col md:flex-row gap-6">
-            {/* Desktop sticky filter sidebar */}
             {isSidebarOpen && (
               <div className="hidden md:block md:w-64 shrink-0 sticky top-24 self-start">
                 <FilterPanel
@@ -271,16 +268,13 @@ function CatalogContent() {
             )}
 
             <div className="flex-1 min-w-0">
-              {/* Compact toolbar: filter toggles on left, results count on right */}
               <div className="flex items-center justify-between gap-3 mb-4">
                 <div className="flex items-center gap-2">
-                  {/* Mobile filter drawer button */}
                   <button
                     type="button"
                     onClick={() => setIsFilterOpen(true)}
                     className="md:hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 hover:bg-stone-100 dark:hover:bg-zinc-800 text-sm font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/25 dark:focus:border-zinc-400"
                   >
-                    {/* Filter sliders icon */}
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       viewBox="0 0 24 24"
@@ -310,14 +304,12 @@ function CatalogContent() {
                     )}
                   </button>
 
-                  {/* Desktop sidebar collapse toggle */}
                   <button
                     type="button"
                     onClick={() => setIsSidebarOpen((prev) => !prev)}
                     aria-expanded={isSidebarOpen}
                     className="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 hover:bg-stone-100 dark:hover:bg-zinc-800 text-sm font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/25 dark:focus:border-zinc-400"
                   >
-                    {/* Sidebar panel icon */}
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       viewBox="0 0 24 24"
@@ -392,7 +384,6 @@ function CatalogContent() {
         )}
       </main>
 
-      {/* Mobile slide-over filter drawer */}
       {isFilterOpen && (
         <div
           className="md:hidden fixed inset-0 z-50 flex bg-black/50"

@@ -16,7 +16,6 @@ export default function ProductCard({
 
   return (
     <div className="group flex flex-col bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 rounded-xl border border-stone-200/90 dark:border-zinc-800 hover:border-stone-300 dark:hover:border-zinc-700 p-4 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">
-      {/* Product image and status badges */}
       <div className="relative h-48 bg-stone-50 dark:bg-white rounded-lg p-3 flex items-center justify-center overflow-hidden">
         {showDiscount && (
           <span className="absolute top-2 left-2 z-10 rounded-full bg-rose-600 text-white text-xs font-semibold px-2 py-0.5">
@@ -44,7 +43,6 @@ export default function ProductCard({
         />
       </div>
 
-      {/* Category and optional brand */}
       <div className="mt-3 flex items-center justify-between gap-2 text-xs text-stone-500 dark:text-zinc-400">
         <span className="uppercase tracking-wide truncate">
           {product.category.replaceAll("-", " ")}
@@ -56,12 +54,10 @@ export default function ProductCard({
         )}
       </div>
 
-      {/* Fixed 2-line title so rows stay evenly aligned */}
       <h2 className="mt-1 text-sm font-semibold leading-5 text-stone-900 dark:text-zinc-100 line-clamp-2 min-h-[2.5rem]">
         {product.title}
       </h2>
 
-      {/* Rating row with inline SVG star */}
       <div className="mt-2 flex items-center gap-1 text-sm text-stone-600 dark:text-zinc-400">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -77,7 +73,6 @@ export default function ProductCard({
         </span>
       </div>
 
-      {/* Current price and optional original strikethrough price */}
       <div className="mt-2 flex items-baseline gap-2">
         <span className="text-lg font-bold text-stone-900 dark:text-zinc-100">
           ${Number(product.price || 0).toFixed(2)}
@@ -89,14 +84,12 @@ export default function ProductCard({
         )}
       </div>
 
-      {/* Optional shipping note */}
       {product.shippingInformation && (
         <p className="mt-1 text-xs text-stone-500 dark:text-zinc-400 truncate">
           {product.shippingInformation}
         </p>
       )}
 
-      {/* Action button pinned to the bottom of the card */}
       <div className="mt-auto pt-4">
         <button
           type="button"

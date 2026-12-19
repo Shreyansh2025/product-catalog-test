@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Use the .dark class on <html> instead of prefers-color-scheme */
+/* Use .dark class for dark mode */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {

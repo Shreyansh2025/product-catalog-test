@@ -72,7 +72,6 @@ export function CartDrawer({
         <div className="flex-1 overflow-y-auto space-y-3">
           {items.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center px-4 py-12">
-              {/* Muted shopping bag icon */}
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
@@ -92,7 +91,7 @@ export function CartDrawer({
                 Your cart is empty.
               </p>
               <p className="mt-1 text-xs text-stone-500 dark:text-zinc-400">
-                Add items from the catalog to get started.
+                Add products to see them here.
               </p>
               <button
                 type="button"
@@ -114,7 +113,6 @@ export function CartDrawer({
                   key={item.id}
                   className="flex items-start gap-3 border border-stone-200 dark:border-zinc-800 rounded-xl p-3 bg-white dark:bg-zinc-900"
                 >
-                  {/* Thumbnail studio box */}
                   <div className="w-16 h-16 shrink-0 rounded-lg bg-stone-50 dark:bg-white border border-stone-200 dark:border-zinc-800 p-1.5 flex items-center justify-center overflow-hidden">
                     {item.thumbnail ? (
                       <img
@@ -141,7 +139,6 @@ export function CartDrawer({
                     )}
                   </div>
 
-                  {/* Product details and controls */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
                       <p className="line-clamp-2 font-medium text-sm text-stone-900 dark:text-zinc-100 leading-snug">
@@ -207,17 +204,16 @@ export function CartDrawer({
         </div>
 
         <div className="border-t border-stone-200 dark:border-zinc-800 pt-4 mt-4 space-y-3">
-          {/* One-line SAVE10 threshold hint */}
           {showCouponHint &&
             (subtotal < MIN_COUPON_SUBTOTAL ? (
               <p className="bg-stone-100 dark:bg-zinc-800/70 text-stone-700 dark:text-zinc-300 rounded-lg px-3 py-2 text-xs">
-                Add ${amountRemaining.toFixed(2)} more to unlock 10% off with
-                code <span className="font-semibold">{VALID_COUPON}</span>.
+                Add ${amountRemaining.toFixed(2)} more for 10% off (code:{" "}
+                <span className="font-semibold">{VALID_COUPON}</span>).
               </p>
             ) : (
               <p className="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900 rounded-lg px-3 py-2 text-xs">
-                You qualify for 10% off! Enter{" "}
-                <span className="font-semibold">{VALID_COUPON}</span> below.
+                10% off available. Apply code{" "}
+                <span className="font-semibold">{VALID_COUPON}</span>.
               </p>
             ))}
 
