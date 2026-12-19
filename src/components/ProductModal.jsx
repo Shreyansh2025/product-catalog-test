@@ -19,6 +19,14 @@ export function ProductModal({
   const activeImage = images[activeImageIndex] || product.thumbnail || "";
 
   useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, []);
+
+  useEffect(() => {
     function handleKeyDown(e) {
       if (e.key !== "Escape") return;
       if (isImageZoomed) {
@@ -64,7 +72,7 @@ export function ProductModal({
           aria-modal="true"
           aria-labelledby="product-modal-title"
           onClick={(e) => e.stopPropagation()}
-          className="relative max-w-3xl w-full max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 border border-stone-200 dark:border-zinc-800 shadow-xl"
+          className="relative max-w-3xl w-full max-h-[90vh] overflow-y-auto overscroll-contain rounded-2xl bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 border border-stone-200 dark:border-zinc-800 shadow-xl"
         >
           <button
             type="button"
