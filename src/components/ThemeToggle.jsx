@@ -8,12 +8,16 @@ export function ThemeToggle() {
 
   // On mount, check if the user previously chose light mode
   useEffect(() => {
-    const savedTheme = localStorage.getItem("theme");
-    if (savedTheme === "light") {
-      // Sync saved browser preference once after hydration
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setTheme("light");
-      document.documentElement.classList.remove("dark");
+    try {
+      const savedTheme = localStorage.getItem("theme");
+      if (savedTheme === "light") {
+        // Sync saved browser preference once after hydration
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setTheme("light");
+        document.documentElement.classList.remove("dark");
+      }
+    } catch {
+      // Ignore storage errors in restricted browsing modes
     }
   }, []);
 
@@ -21,7 +25,11 @@ export function ThemeToggle() {
     const nextTheme = theme === "dark" ? "light" : "dark";
     setTheme(nextTheme);
     document.documentElement.classList.toggle("dark", nextTheme === "dark");
-    localStorage.setItem("theme", nextTheme);
+    try {
+      localStorage.setItem("theme", nextTheme);
+    } catch {
+      // Ignore storage errors in restricted browsing modes
+    }
   }
 
   const isDark = theme === "dark";

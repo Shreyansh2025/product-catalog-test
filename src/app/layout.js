@@ -12,8 +12,35 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "Product Catalog",
-  description: "Browse, search, filter, and add products to your cart.",
+  title: "Product Catalog | Browse, Filter & Shop",
+  description:
+    "Browse our product catalog with instant search, category and price filters, sorting, pagination, dark mode, and a persistent shopping cart.",
+  keywords: [
+    "product catalog",
+    "online store",
+    "shopping cart",
+    "ecommerce",
+    "products",
+    "browse products",
+  ],
+  openGraph: {
+    title: "Product Catalog | Browse, Filter & Shop",
+    description:
+      "Browse, search, filter, and sort products with a persistent shopping cart and dark/light mode.",
+    type: "website",
+    locale: "en_US",
+    siteName: "Product Catalog",
+  },
+  twitter: {
+    card: "summary",
+    title: "Product Catalog | Browse, Filter & Shop",
+    description:
+      "Browse, search, filter, and sort products with a persistent shopping cart.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({ children }) {
