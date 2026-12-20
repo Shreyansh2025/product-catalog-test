@@ -1,4 +1,6 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
+
+const PRODUCTS_API_URL = "https://dummyjson.com/products?limit=100";
 
 export function useProducts() {
   const [products, setProducts] = useState([]);
@@ -11,16 +13,25 @@ export function useProducts() {
 
     async function fetchProducts() {
       try {
-        const res = await fetch("https://dummyjson.com/products?limit=100", {
+        const res = await fetch(PRODUCTS_API_URL, {
           signal: controller.signal,
         });
-        if (!res.ok) throw new Error("Failed to fetch products");
+        if (!res.ok) {
+          throw new Error(`Failed to fetch products (HTTP ${res.status})`);
+        }
         const data = await res.json();
-        setProducts(data.products ?? []);
+        if (!data || !Array.isArray(data.products)) {
+          throw new Error("Received an unexpected response from the catalog API.");
+        }
+        setProducts(data.products);
         setError(null);
       } catch (err) {
-        if (err.name === "AbortError") return;
-        setError(err.message);
+        if (err?.name === "AbortError") return;
+        setError(
+          err instanceof Error && err.message
+            ? err.message
+            : "Unable to load products. Please try again."
+        );
       } finally {
         if (!controller.signal.aborted) {
           setLoading(false);
@@ -33,14 +44,20 @@ export function useProducts() {
   }, [retryCount]);
 
   const categories = useMemo(() => {
-    return [...new Set(products.map((p) => p.category))].sort();
+    return [
+      ...new Set(
+        products
+          .map((product) => product?.category)
+          .filter((category) => typeof category === "string" && category.trim() !== "")
+      ),
+    ].sort();
   }, [products]);
 
-  function handleRetry() {
+  const retry = useCallback(() => {
     setLoading(true);
     setError(null);
     setRetryCount((count) => count + 1);
-  }
+  }, []);
 
-  return { products, categories, loading, error, retry: handleRetry };
+  return { products, categories, loading, error, retry };
 }
