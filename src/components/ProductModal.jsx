@@ -1,15 +1,37 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useRef } from "react";
+import { ProductImage } from "@/components/ProductImage";
+import { useDialogFocus } from "@/hooks/useDialogFocus";
 
 export function ProductModal({
   product,
   onClose,
   onAddToCart,
-  onTagClick,
   quantityInCart = 0,
 }) {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [isImageZoomed, setIsImageZoomed] = useState(false);
+
+  const modalRef = useRef(null);
+  const closeButtonRef = useRef(null);
+  const zoomModalRef = useRef(null);
+  const zoomCloseButtonRef = useRef(null);
+
+  useDialogFocus({
+    isOpen: true,
+    isActive: !isImageZoomed,
+    onClose,
+    containerRef: modalRef,
+    initialFocusRef: closeButtonRef,
+  });
+
+  useDialogFocus({
+    isOpen: isImageZoomed,
+    isActive: isImageZoomed,
+    onClose: () => setIsImageZoomed(false),
+    containerRef: zoomModalRef,
+    initialFocusRef: zoomCloseButtonRef,
+  });
 
   const images =
     Array.isArray(product.images) && product.images.length > 0
@@ -19,31 +41,10 @@ export function ProductModal({
         : [];
   const activeImage = images[activeImageIndex] || product.thumbnail || "";
 
-  useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, []);
-
-  useEffect(() => {
-    function handleKeyDown(e) {
-      if (e.key !== "Escape") return;
-      if (isImageZoomed) {
-        setIsImageZoomed(false);
-      } else {
-        onClose();
-      }
-    }
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isImageZoomed, onClose]);
-
-  const isOutOfStock = product.stock <= 0;
-  const isLowStock = product.stock > 0 && product.stock <= 5;
-  const isMaxReached = quantityInCart >= product.stock;
+  const stock = Number(product.stock ?? 0);
+  const isOutOfStock = stock <= 0;
+  const isLowStock = stock > 0 && stock <= 5;
+  const isMaxReached = !isOutOfStock && quantityInCart >= stock;
   const disabled = isOutOfStock || isMaxReached;
 
   const discountPercent = Math.round(product.discountPercentage || 0);
@@ -73,7 +74,7 @@ export function ProductModal({
     { label: "Dimensions", value: dimensionsLabel },
     {
       label: "Weight",
-      value: product.weight != null ? String(product.weight) : "",
+      value: product.weight != null ? `${product.weight}` : "",
     },
   ].filter((item) => Boolean(item.value));
 
@@ -83,23 +84,39 @@ export function ProductModal({
   return (
     <>
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+        className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-xs"
         onClick={onClose}
       >
         <div
+          ref={modalRef}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-labelledby="product-modal-title"
           onClick={(e) => e.stopPropagation()}
-          className="relative max-w-3xl w-full max-h-[90vh] overflow-y-auto overscroll-contain rounded-2xl bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 border border-stone-200 dark:border-zinc-800 shadow-xl"
+          className="relative max-w-3xl w-full max-h-[90vh] overflow-y-auto overscroll-contain rounded-2xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 shadow-2xl focus:outline-none"
         >
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="Close product details"
-            className="absolute top-3 right-3 z-10 w-8 h-8 flex items-center justify-center rounded-lg border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-600 dark:text-zinc-400 hover:bg-stone-100 dark:hover:bg-zinc-800 hover:text-stone-900 dark:hover:text-zinc-100 text-lg leading-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-zinc-100/25"
+            className="absolute top-3.5 right-3.5 z-10 w-9 h-9 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40"
           >
-            ×
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="w-4 h-4"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
           </button>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-5 sm:p-6">
@@ -107,42 +124,28 @@ export function ProductModal({
               <button
                 type="button"
                 onClick={() => activeImage && setIsImageZoomed(true)}
-                aria-label="View full-size image"
-                className="aspect-square w-full rounded-xl bg-stone-50 dark:bg-white border border-stone-200 dark:border-zinc-800 p-4 flex items-center justify-center overflow-hidden cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-zinc-100/25"
+                aria-label={`View full-size image of ${product.title}`}
+                className="relative aspect-square w-full rounded-xl bg-slate-50 dark:bg-white border border-slate-200 dark:border-slate-800 p-4 flex items-center justify-center overflow-hidden cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40"
               >
-                {activeImage ? (
-                  <img
-                    src={activeImage}
-                    alt={product.title}
-                    className="w-full h-full object-contain"
-                  />
-                ) : (
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="w-10 h-10 text-stone-300 dark:text-zinc-400"
-                    aria-hidden="true"
-                  >
-                    <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
-                    <circle cx="9" cy="9" r="2" />
-                    <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
-                  </svg>
-                )}
+                <ProductImage
+                  src={activeImage}
+                  alt={product.title}
+                  loading="eager"
+                />
               </button>
 
               {activeImage && (
-                <p className="mt-2 text-xs text-center text-stone-500 dark:text-zinc-400">
-                  Click image to enlarge
+                <p className="mt-2 text-xs text-center text-slate-500 dark:text-slate-400">
+                  Click image to inspect full size
                 </p>
               )}
 
               {images.length > 1 && (
-                <div className="flex flex-wrap gap-2 mt-3">
+                <div
+                  className="flex flex-wrap gap-2 mt-3"
+                  role="group"
+                  aria-label="Product gallery thumbnails"
+                >
                   {images.map((src, index) => {
                     const isActive = index === activeImageIndex;
                     return (
@@ -150,18 +153,18 @@ export function ProductModal({
                         key={`${src}-${index}`}
                         type="button"
                         onClick={() => setActiveImageIndex(index)}
-                        aria-label={`View image ${index + 1}`}
+                        aria-label={`View image ${index + 1} of ${images.length}`}
                         aria-pressed={isActive}
-                        className={`w-14 h-14 rounded-lg bg-stone-50 dark:bg-white border p-1 overflow-hidden cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-zinc-100/25 ${
+                        className={`relative w-14 h-14 rounded-lg bg-slate-50 dark:bg-white border p-1 overflow-hidden cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 ${
                           isActive
-                            ? "border-zinc-900 dark:border-zinc-100 ring-1 ring-zinc-900 dark:ring-zinc-100"
-                            : "border-stone-200 dark:border-zinc-800 hover:border-stone-400 dark:hover:border-zinc-600"
+                            ? "border-blue-600 ring-2 ring-blue-600/25"
+                            : "border-slate-200 dark:border-slate-700 hover:border-slate-400"
                         }`}
                       >
-                        <img
+                        <ProductImage
                           src={src}
-                          alt={`${product.title} view ${index + 1}`}
-                          className="w-full h-full object-contain"
+                          alt={`${product.title} thumbnail ${index + 1}`}
+                          fallbackIconClassName="w-5 h-5 text-slate-300"
                         />
                       </button>
                     );
@@ -172,67 +175,78 @@ export function ProductModal({
 
             <div className="flex flex-col">
               {(categoryLabel || product.brand) && (
-                <p className="pr-8 text-xs text-stone-500 dark:text-zinc-400">
+                <div className="pr-10 flex flex-wrap items-center gap-1.5 text-xs">
                   {categoryLabel && (
-                    <span className="uppercase tracking-wide">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-semibold capitalize">
                       {categoryLabel}
                     </span>
                   )}
-                  {categoryLabel && product.brand && " · "}
                   {product.brand && (
-                    <span className="font-medium">{product.brand}</span>
+                    <span className="text-slate-500 dark:text-slate-400 font-medium">
+                      {product.brand}
+                    </span>
                   )}
-                </p>
+                </div>
               )}
 
               <h2
                 id="product-modal-title"
-                className="mt-1 pr-8 text-xl font-semibold text-stone-900 dark:text-zinc-100"
+                className="mt-2 pr-10 font-heading text-xl sm:text-2xl font-bold text-slate-900 dark:text-white leading-tight"
               >
                 {product.title}
               </h2>
 
-              <div className="mt-3 flex items-center justify-between gap-2 text-sm">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
                 {product.rating != null && (
-                  <div className="flex items-center gap-1 text-stone-600 dark:text-zinc-400">
+                  <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       viewBox="0 0 24 24"
                       fill="currentColor"
-                      className="w-4 h-4 text-amber-500 fill-amber-500 shrink-0"
+                      className="w-4 h-4 text-amber-400 shrink-0"
                       aria-hidden="true"
                     >
                       <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                     </svg>
-                    <span className="font-medium">
+                    <span className="font-semibold text-slate-900 dark:text-white">
                       {Number(product.rating).toFixed(1)}
                     </span>
+                    {reviews.length > 0 && (
+                      <span className="text-xs text-slate-500 dark:text-slate-400">
+                        ({reviews.length}{" "}
+                        {reviews.length === 1 ? "review" : "reviews"})
+                      </span>
+                    )}
                   </div>
                 )}
 
                 <span
-                  className={`text-xs font-medium ${
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                     isOutOfStock
-                      ? "text-rose-600 dark:text-rose-400"
+                      ? "bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300"
                       : isLowStock
-                        ? "text-amber-600 dark:text-amber-400"
-                        : "text-emerald-600 dark:text-emerald-400"
+                        ? "bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300"
+                        : "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300"
                   }`}
                 >
-                  {isOutOfStock ? "Out of stock" : `${product.stock} in stock`}
+                  {isOutOfStock
+                    ? "Out of stock"
+                    : isLowStock
+                      ? `Low stock · ${stock} left`
+                      : `${stock} in stock`}
                 </span>
               </div>
 
-              <div className="mt-3 flex items-center flex-wrap gap-2">
-                <span className="text-2xl font-bold text-stone-900 dark:text-zinc-100">
+              <div className="mt-4 flex items-center flex-wrap gap-2.5">
+                <span className="font-heading text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
                   ${Number(product.price || 0).toFixed(2)}
                 </span>
                 {showDiscount && (
                   <>
-                    <span className="text-sm text-stone-400 dark:text-zinc-500 line-through">
+                    <span className="text-sm text-slate-400 dark:text-slate-500 line-through">
                       ${originalPrice.toFixed(2)}
                     </span>
-                    <span className="rounded-full bg-rose-600 text-white text-xs font-semibold px-2 py-0.5">
+                    <span className="rounded-full bg-rose-600 text-white text-xs font-bold px-2.5 py-0.5">
                       -{discountPercent}%
                     </span>
                   </>
@@ -240,34 +254,32 @@ export function ProductModal({
               </div>
 
               {product.description && (
-                <p className="mt-4 text-sm leading-relaxed text-stone-600 dark:text-zinc-300">
+                <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                   {product.description}
                 </p>
               )}
 
               {tags.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-1.5">
+                <div className="mt-3.5 flex flex-wrap gap-1.5">
                   {tags.map((tag) => (
-                    <button
+                    <span
                       key={tag}
-                      type="button"
-                      onClick={() => onTagClick?.(tag)}
-                      className="px-2.5 py-0.5 rounded-full border border-stone-200 dark:border-zinc-800 bg-stone-50 dark:bg-zinc-950 text-stone-600 dark:text-zinc-400 hover:bg-stone-100 dark:hover:bg-zinc-800 hover:text-stone-900 dark:hover:text-zinc-100 text-xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-zinc-100/25"
+                      className="px-2.5 py-0.5 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 text-xs font-medium"
                     >
                       #{tag}
-                    </button>
+                    </span>
                   ))}
                 </div>
               )}
 
               {detailItems.length > 0 && (
-                <dl className="mt-4 pt-4 border-t border-stone-200 dark:border-zinc-800 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-xs">
+                <dl className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5 text-xs">
                   {detailItems.map((item) => (
                     <div key={item.label}>
-                      <dt className="font-medium text-stone-500 dark:text-zinc-400">
+                      <dt className="font-semibold text-slate-500 dark:text-slate-400">
                         {item.label}
                       </dt>
-                      <dd className="mt-0.5 text-stone-900 dark:text-zinc-100">
+                      <dd className="mt-0.5 text-slate-900 dark:text-slate-100">
                         {item.value}
                       </dd>
                     </div>
@@ -280,14 +292,14 @@ export function ProductModal({
                   type="button"
                   disabled={disabled}
                   onClick={() => onAddToCart(product)}
-                  className="w-full py-2.5 px-4 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 disabled:bg-stone-200 disabled:text-stone-500 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 text-sm font-medium cursor-pointer disabled:cursor-not-allowed transition-colors focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-zinc-100/25 focus:ring-offset-1"
+                  className="w-full h-11 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white dark:bg-blue-500 dark:hover:bg-blue-400 disabled:bg-slate-200 disabled:text-slate-500 dark:disabled:bg-slate-800 dark:disabled:text-slate-500 text-sm font-semibold cursor-pointer disabled:cursor-not-allowed transition-colors shadow-xs disabled:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
                 >
                   {isOutOfStock
                     ? "Out of Stock"
                     : isMaxReached
-                      ? "Max in Cart"
+                      ? `Max in Cart (${stock})`
                       : quantityInCart > 0
-                        ? `In Cart (${quantityInCart}) - Add More`
+                        ? `In Cart (${quantityInCart}) — Add Another`
                         : "Add to Cart"}
                 </button>
               </div>
@@ -295,8 +307,8 @@ export function ProductModal({
           </div>
 
           {reviews.length > 0 && (
-            <div className="border-t border-stone-200 dark:border-zinc-800 px-5 sm:px-6 py-5">
-              <h3 className="text-sm font-semibold text-stone-900 dark:text-zinc-100 mb-3">
+            <div className="border-t border-slate-200 dark:border-slate-800 px-5 sm:px-6 py-5">
+              <h3 className="font-heading text-sm font-semibold text-slate-900 dark:text-white mb-3">
                 Customer Reviews ({reviews.length})
               </h3>
 
@@ -314,19 +326,19 @@ export function ProductModal({
                   return (
                     <div
                       key={`${review.reviewerName || "review"}-${index}`}
-                      className="rounded-xl border border-stone-200 dark:border-zinc-800 bg-stone-50/70 dark:bg-zinc-950/60 p-3"
+                      className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3.5"
                     >
                       <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="font-medium text-stone-900 dark:text-zinc-100">
+                        <span className="font-semibold text-slate-900 dark:text-white">
                           {review.reviewerName || "Customer"}
                         </span>
-                        <div className="flex items-center gap-2 text-stone-500 dark:text-zinc-400">
-                          <span className="inline-flex items-center gap-1 font-medium text-stone-700 dark:text-zinc-300">
+                        <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
+                          <span className="inline-flex items-center gap-1 font-semibold text-slate-800 dark:text-slate-200">
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               viewBox="0 0 24 24"
                               fill="currentColor"
-                              className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0"
+                              className="w-3.5 h-3.5 text-amber-400 shrink-0"
                               aria-hidden="true"
                             >
                               <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
@@ -337,7 +349,7 @@ export function ProductModal({
                         </div>
                       </div>
                       {review.comment && (
-                        <p className="mt-1.5 text-xs leading-relaxed text-stone-600 dark:text-zinc-300">
+                        <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                           {review.comment}
                         </p>
                       )}
@@ -352,26 +364,46 @@ export function ProductModal({
 
       {isImageZoomed && activeImage && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/85 cursor-zoom-out"
+          ref={zoomModalRef}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Full-size preview of ${product.title}`}
+          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/85 cursor-zoom-out focus:outline-none"
           onClick={() => setIsImageZoomed(false)}
         >
           <button
+            ref={zoomCloseButtonRef}
             type="button"
             onClick={() => setIsImageZoomed(false)}
             aria-label="Close full-size image"
-            className="absolute top-4 right-4 w-9 h-9 flex items-center justify-center rounded-lg bg-zinc-900/90 text-white border border-zinc-700 hover:bg-zinc-800 text-lg leading-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-100/40"
+            className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center rounded-xl bg-slate-900/90 text-white border border-slate-700 hover:bg-slate-800 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
           >
-            ×
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="w-5 h-5"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
           </button>
 
           <div
             onClick={(e) => e.stopPropagation()}
-            className="max-w-4xl max-h-[85vh] rounded-xl bg-white p-3 overflow-hidden cursor-default"
+            className="relative max-w-4xl max-h-[85vh] rounded-2xl bg-white p-4 overflow-hidden cursor-default shadow-2xl"
           >
-            <img
+            <ProductImage
               src={activeImage}
               alt={product.title}
-              className="max-w-full max-h-[80vh] object-contain"
+              loading="eager"
+              className="max-w-full max-h-[78vh] object-contain"
             />
           </div>
         </div>

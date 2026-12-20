@@ -1,38 +1,79 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useSyncExternalStore } from "react";
 
-export function ThemeToggle() {
-  const [theme, setTheme] = useState("dark");
+const THEME_STORAGE_KEY = "theme";
+const listeners = new Set();
 
-  useEffect(() => {
-    try {
-      const savedTheme = localStorage.getItem("theme");
-      if (savedTheme === "light") {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setTheme("light");
-        document.documentElement.classList.remove("dark");
-      }
-    } catch {}
-  }, []);
+function notifyListeners() {
+  listeners.forEach((listener) => listener());
+}
 
-  function handleToggle() {
-    const nextTheme = theme === "dark" ? "light" : "dark";
-    setTheme(nextTheme);
-    document.documentElement.classList.toggle("dark", nextTheme === "dark");
-    try {
-      localStorage.setItem("theme", nextTheme);
-    } catch {}
+function getThemeSnapshot() {
+  if (typeof document === "undefined") return "light";
+  return document.documentElement.classList.contains("dark") ? "dark" : "light";
+}
+
+function getServerThemeSnapshot() {
+  return "light";
+}
+
+function subscribeTheme(listener) {
+  listeners.add(listener);
+
+  if (typeof window === "undefined") {
+    return () => {
+      listeners.delete(listener);
+    };
   }
 
+  function handleStorage(event) {
+    if (event.key === THEME_STORAGE_KEY) {
+      const next = event.newValue === "dark" ? "dark" : "light";
+      document.documentElement.classList.toggle("dark", next === "dark");
+      listener();
+    }
+  }
+
+  window.addEventListener("storage", handleStorage);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", handleStorage);
+  };
+}
+
+function setDocumentTheme(nextTheme) {
+  if (typeof document !== "undefined") {
+    document.documentElement.classList.toggle("dark", nextTheme === "dark");
+  }
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+  } catch {
+    // Ignore storage quota / privacy mode errors
+  }
+  notifyListeners();
+}
+
+export function ThemeToggle() {
+  const theme = useSyncExternalStore(
+    subscribeTheme,
+    getThemeSnapshot,
+    getServerThemeSnapshot
+  );
+
   const isDark = theme === "dark";
+
+  function handleToggle() {
+    setDocumentTheme(isDark ? "light" : "dark");
+  }
 
   return (
     <button
       type="button"
       onClick={handleToggle}
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-      className="inline-flex items-center justify-center gap-2 px-2.5 sm:px-3 py-2.5 sm:py-2 rounded border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 hover:bg-stone-100 dark:hover:bg-zinc-800 text-sm font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/25 dark:focus:border-zinc-400"
+      aria-pressed={isDark}
+      className="inline-flex items-center justify-center gap-2 h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/35 focus-visible:border-blue-600 dark:focus-visible:ring-blue-400/40 dark:focus-visible:border-blue-400"
     >
       {isDark ? (
         <svg
@@ -43,7 +84,7 @@ export function ThemeToggle() {
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="w-4 h-4"
+          className="w-4 h-4 text-amber-400"
           aria-hidden="true"
         >
           <circle cx="12" cy="12" r="4" />
@@ -65,7 +106,7 @@ export function ThemeToggle() {
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="w-4 h-4"
+          className="w-4 h-4 text-slate-600"
           aria-hidden="true"
         >
           <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />

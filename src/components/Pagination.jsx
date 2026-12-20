@@ -10,7 +10,7 @@ export function Pagination({ currentPage, totalPages, onPageChange }) {
           type="button"
           disabled={currentPage === 1}
           onClick={() => onPageChange(currentPage - 1)}
-          className="inline-flex items-center gap-1 h-9 px-3 rounded-lg border text-sm font-medium bg-white dark:bg-zinc-900 text-stone-700 dark:text-zinc-300 border-stone-200 dark:border-zinc-800 hover:bg-stone-100 dark:hover:bg-zinc-800 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/25 dark:focus:border-zinc-400"
+          className="inline-flex items-center gap-1 h-10 px-3.5 rounded-xl border text-sm font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/35"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -28,7 +28,7 @@ export function Pagination({ currentPage, totalPages, onPageChange }) {
           <span>Prev</span>
         </button>
 
-        <span className="text-sm font-medium text-stone-600 dark:text-zinc-400">
+        <span className="text-sm font-medium text-slate-600 dark:text-slate-400">
           Page {currentPage} of {totalPages}
         </span>
 
@@ -36,7 +36,7 @@ export function Pagination({ currentPage, totalPages, onPageChange }) {
           type="button"
           disabled={currentPage === totalPages}
           onClick={() => onPageChange(currentPage + 1)}
-          className="inline-flex items-center gap-1 h-9 px-3 rounded-lg border text-sm font-medium bg-white dark:bg-zinc-900 text-stone-700 dark:text-zinc-300 border-stone-200 dark:border-zinc-800 hover:bg-stone-100 dark:hover:bg-zinc-800 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/25 dark:focus:border-zinc-400"
+          className="inline-flex items-center gap-1 h-10 px-3.5 rounded-xl border text-sm font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/35"
         >
           <span>Next</span>
           <svg
@@ -60,7 +60,7 @@ export function Pagination({ currentPage, totalPages, onPageChange }) {
           type="button"
           disabled={currentPage === 1}
           onClick={() => onPageChange(currentPage - 1)}
-          className="inline-flex items-center gap-1 min-w-9 h-9 px-3 rounded-lg border text-sm font-medium bg-white dark:bg-zinc-900 text-stone-700 dark:text-zinc-300 border-stone-200 dark:border-zinc-800 hover:bg-stone-100 dark:hover:bg-zinc-800 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/25 dark:focus:border-zinc-400"
+          className="inline-flex items-center gap-1 min-w-10 h-10 px-3.5 rounded-xl border text-sm font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/35"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -84,12 +84,13 @@ export function Pagination({ currentPage, totalPages, onPageChange }) {
             <button
               key={page}
               type="button"
+              aria-label={`Page ${page}`}
               aria-current={isActive ? "page" : undefined}
               onClick={() => onPageChange(page)}
-              className={`min-w-9 h-9 px-3 rounded-lg border text-sm font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/25 dark:focus:border-zinc-400 ${
+              className={`min-w-10 h-10 px-3 rounded-xl border text-sm font-semibold cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/35 ${
                 isActive
-                  ? "bg-zinc-900 text-white border-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:border-zinc-100"
-                  : "bg-white dark:bg-zinc-900 text-stone-700 dark:text-zinc-300 border-stone-200 dark:border-zinc-800 hover:bg-stone-100 dark:hover:bg-zinc-800"
+                  ? "bg-blue-600 text-white border-blue-600 dark:bg-blue-500 dark:border-blue-500 shadow-xs"
+                  : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800"
               }`}
             >
               {page}
@@ -101,7 +102,7 @@ export function Pagination({ currentPage, totalPages, onPageChange }) {
           type="button"
           disabled={currentPage === totalPages}
           onClick={() => onPageChange(currentPage + 1)}
-          className="inline-flex items-center gap-1 min-w-9 h-9 px-3 rounded-lg border text-sm font-medium bg-white dark:bg-zinc-900 text-stone-700 dark:text-zinc-300 border-stone-200 dark:border-zinc-800 hover:bg-stone-100 dark:hover:bg-zinc-800 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/25 dark:focus:border-zinc-400"
+          className="inline-flex items-center gap-1 min-w-10 h-10 px-3.5 rounded-xl border text-sm font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/35"
         >
           <span>Next</span>
           <svg
