@@ -15,6 +15,15 @@ import {
 
 export const ITEMS_PER_PAGE = 12;
 
+function arraysEqual(a, b) {
+  if (a === b) return true;
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i] !== b[i]) return false;
+  }
+  return true;
+}
+
 export function useCatalogState({ products, loading, error }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -26,33 +35,45 @@ export function useCatalogState({ products, loading, error }) {
     [rawQueryString]
   );
 
-  const urlInputKey = `${urlState.search}\0${urlState.minPrice}\0${urlState.maxPrice}`;
-
-  const [inputDraft, setInputDraft] = useState(() => ({
-    key: urlInputKey,
+  // Optimistic draft keyed to the current URL query string:
+  // - Gives 0ms instant UI updates while router.push() transitions
+  // - Automatically snaps back to URL truth on browser Back/Forward without setState in useEffect
+  const [draft, setDraft] = useState(() => ({
+    urlKey: rawQueryString,
     search: urlState.search,
+    selectedCategories: urlState.selectedCategories,
     minPrice: urlState.minPrice,
     maxPrice: urlState.maxPrice,
+    sortBy: urlState.sortBy,
+    page: urlState.page,
   }));
 
-  const isUsingDraft = inputDraft.key === urlInputKey;
-  const search = isUsingDraft ? inputDraft.search : urlState.search;
-  const minPrice = isUsingDraft ? inputDraft.minPrice : urlState.minPrice;
-  const maxPrice = isUsingDraft ? inputDraft.maxPrice : urlState.maxPrice;
+  const isDraftActive = draft.urlKey === rawQueryString;
+  const search = isDraftActive ? draft.search : urlState.search;
+  const selectedCategories = isDraftActive
+    ? draft.selectedCategories
+    : urlState.selectedCategories;
+  const minPrice = isDraftActive ? draft.minPrice : urlState.minPrice;
+  const maxPrice = isDraftActive ? draft.maxPrice : urlState.maxPrice;
+  const sortBy = isDraftActive ? draft.sortBy : urlState.sortBy;
+  const currentPage = isDraftActive ? draft.page : urlState.page;
 
   const debouncedSearch = useDebounce(search, 300);
   const debouncedMinPrice = useDebounce(minPrice, 300);
   const debouncedMaxPrice = useDebounce(maxPrice, 300);
 
-  const isSearchDirty = isUsingDraft && search !== urlState.search;
-  const isMinDirty = isUsingDraft && minPrice !== urlState.minPrice;
-  const isMaxDirty = isUsingDraft && maxPrice !== urlState.maxPrice;
+  const isSearchDirty = isDraftActive && search !== urlState.search;
+  const isMinDirty = isDraftActive && minPrice !== urlState.minPrice;
+  const isMaxDirty = isDraftActive && maxPrice !== urlState.maxPrice;
+  const isInstantNavInFlight =
+    isDraftActive &&
+    (!arraysEqual(selectedCategories, urlState.selectedCategories) ||
+      sortBy !== urlState.sortBy ||
+      currentPage !== urlState.page);
 
   const effectiveSearch = isSearchDirty ? debouncedSearch : urlState.search;
   const effectiveMinPrice = isMinDirty ? debouncedMinPrice : urlState.minPrice;
   const effectiveMaxPrice = isMaxDirty ? debouncedMaxPrice : urlState.maxPrice;
-
-  const { selectedCategories, sortBy, page: currentPage } = urlState;
 
   const filteredProducts = useMemo(
     () =>
@@ -101,7 +122,7 @@ export function useCatalogState({ products, loading, error }) {
     (!isMaxDirty || debouncedMaxPrice === maxPrice);
 
   useEffect(() => {
-    if (!debouncedInputsSettled) return;
+    if (isInstantNavInFlight || !debouncedInputsSettled) return;
 
     const textFiltersChanged =
       targetSearch !== urlState.search ||
@@ -110,10 +131,10 @@ export function useCatalogState({ products, loading, error }) {
 
     const nextState = {
       search: targetSearch,
-      selectedCategories,
+      selectedCategories: urlState.selectedCategories,
       minPrice: targetMinPrice,
       maxPrice: targetMaxPrice,
-      sortBy,
+      sortBy: urlState.sortBy,
       page: textFiltersChanged ? 1 : pageForUrl,
     };
 
@@ -128,36 +149,49 @@ export function useCatalogState({ products, loading, error }) {
       router.replace(nextUrl, { scroll: false });
     }
   }, [
+    isInstantNavInFlight,
     debouncedInputsSettled,
     targetSearch,
     targetMinPrice,
     targetMaxPrice,
     urlState.search,
+    urlState.selectedCategories,
     urlState.minPrice,
     urlState.maxPrice,
-    selectedCategories,
-    sortBy,
+    urlState.sortBy,
     pageForUrl,
     rawQueryString,
     pathname,
     router,
   ]);
 
-  const navigateWithPatch = useCallback(
+  const commitInstantPatch = useCallback(
     (patch, { replace = false } = {}) => {
-      const nextState = {
-        search: search.trim(),
+      const nextDraft = {
+        urlKey: rawQueryString,
+        search,
         selectedCategories,
-        minPrice: parsePriceParam(minPrice),
-        maxPrice: parsePriceParam(maxPrice),
+        minPrice,
+        maxPrice,
         sortBy,
         page: 1,
         ...patch,
       };
-      const nextUrl = buildCatalogUrl(pathname, nextState);
-      const nextQuery = buildCatalogSearchParams(nextState).toString();
+      setDraft(nextDraft);
+
+      const nextUrlState = {
+        search: nextDraft.search.trim(),
+        selectedCategories: nextDraft.selectedCategories,
+        minPrice: parsePriceParam(nextDraft.minPrice),
+        maxPrice: parsePriceParam(nextDraft.maxPrice),
+        sortBy: nextDraft.sortBy,
+        page: nextDraft.page,
+      };
+
+      const nextQuery = buildCatalogSearchParams(nextUrlState).toString();
       if (nextQuery === rawQueryString) return;
 
+      const nextUrl = buildCatalogUrl(pathname, nextUrlState);
       if (replace) {
         router.replace(nextUrl, { scroll: false });
       } else {
@@ -165,145 +199,121 @@ export function useCatalogState({ products, loading, error }) {
       }
     },
     [
+      rawQueryString,
       search,
       selectedCategories,
       minPrice,
       maxPrice,
       sortBy,
       pathname,
-      rawQueryString,
       router,
     ]
   );
 
-  const handleSearchChange = useCallback(
-    (value) => {
-      setInputDraft({
-        key: urlInputKey,
-        search: value,
+  const updateTextDraft = useCallback(
+    (patch) => {
+      setDraft({
+        urlKey: rawQueryString,
+        search,
+        selectedCategories,
         minPrice,
         maxPrice,
+        sortBy,
+        page: currentPage,
+        ...patch,
       });
     },
-    [urlInputKey, minPrice, maxPrice]
-  );
-
-  const handleClearSearch = useCallback(() => {
-    setInputDraft({
-      key: urlInputKey,
-      search: "",
+    [
+      rawQueryString,
+      search,
+      selectedCategories,
       minPrice,
       maxPrice,
-    });
-    navigateWithPatch({ search: "", page: 1 });
-  }, [urlInputKey, minPrice, maxPrice, navigateWithPatch]);
+      sortBy,
+      currentPage,
+    ]
+  );
+
+  const handleSearchChange = useCallback(
+    (value) => updateTextDraft({ search: value }),
+    [updateTextDraft]
+  );
+
+  const handleClearSearch = useCallback(
+    () => commitInstantPatch({ search: "", page: 1 }),
+    [commitInstantPatch]
+  );
 
   const handleMinPriceChange = useCallback(
-    (value) => {
-      setInputDraft({
-        key: urlInputKey,
-        search,
-        minPrice: value,
-        maxPrice,
-      });
-    },
-    [urlInputKey, search, maxPrice]
+    (value) => updateTextDraft({ minPrice: value }),
+    [updateTextDraft]
   );
 
   const handleMaxPriceChange = useCallback(
-    (value) => {
-      setInputDraft({
-        key: urlInputKey,
-        search,
-        minPrice,
-        maxPrice: value,
-      });
-    },
-    [urlInputKey, search, minPrice]
+    (value) => updateTextDraft({ maxPrice: value }),
+    [updateTextDraft]
   );
 
-  const handleClearMinPrice = useCallback(() => {
-    setInputDraft({
-      key: urlInputKey,
-      search,
-      minPrice: "",
-      maxPrice,
-    });
-    navigateWithPatch({ minPrice: "", page: 1 });
-  }, [urlInputKey, search, maxPrice, navigateWithPatch]);
+  const handleClearMinPrice = useCallback(
+    () => commitInstantPatch({ minPrice: "", page: 1 }),
+    [commitInstantPatch]
+  );
 
-  const handleClearMaxPrice = useCallback(() => {
-    setInputDraft({
-      key: urlInputKey,
-      search,
-      minPrice,
-      maxPrice: "",
-    });
-    navigateWithPatch({ maxPrice: "", page: 1 });
-  }, [urlInputKey, search, minPrice, navigateWithPatch]);
+  const handleClearMaxPrice = useCallback(
+    () => commitInstantPatch({ maxPrice: "", page: 1 }),
+    [commitInstantPatch]
+  );
 
-  const handleSwapPrices = useCallback(() => {
-    setInputDraft({
-      key: urlInputKey,
-      search,
-      minPrice: maxPrice,
-      maxPrice: minPrice,
-    });
-    navigateWithPatch({
-      minPrice: parsePriceParam(maxPrice),
-      maxPrice: parsePriceParam(minPrice),
-      page: 1,
-    });
-  }, [urlInputKey, search, minPrice, maxPrice, navigateWithPatch]);
+  const handleSwapPrices = useCallback(
+    () =>
+      commitInstantPatch({
+        minPrice: maxPrice,
+        maxPrice: minPrice,
+        page: 1,
+      }),
+    [commitInstantPatch, minPrice, maxPrice]
+  );
 
-  const handleClearPriceRange = useCallback(() => {
-    setInputDraft({
-      key: urlInputKey,
-      search,
-      minPrice: "",
-      maxPrice: "",
-    });
-    navigateWithPatch({ minPrice: "", maxPrice: "", page: 1 });
-  }, [urlInputKey, search, navigateWithPatch]);
+  const handleClearPriceRange = useCallback(
+    () => commitInstantPatch({ minPrice: "", maxPrice: "", page: 1 }),
+    [commitInstantPatch]
+  );
 
   const handleToggleCategory = useCallback(
     (category) => {
       const nextCategories = selectedCategories.includes(category)
         ? selectedCategories.filter((cat) => cat !== category)
         : [...selectedCategories, category];
-      navigateWithPatch({ selectedCategories: nextCategories, page: 1 });
+      commitInstantPatch({ selectedCategories: nextCategories, page: 1 });
     },
-    [selectedCategories, navigateWithPatch]
+    [selectedCategories, commitInstantPatch]
   );
 
   const handleSortChange = useCallback(
-    (nextSort) => {
-      navigateWithPatch({ sortBy: nextSort, page: 1 });
-    },
-    [navigateWithPatch]
+    (nextSort) => commitInstantPatch({ sortBy: nextSort, page: 1 }),
+    [commitInstantPatch]
   );
 
   const handlePageChange = useCallback(
     (nextPage) => {
-      navigateWithPatch({ page: nextPage });
+      commitInstantPatch({ page: nextPage });
       if (typeof window !== "undefined") {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     },
-    [navigateWithPatch]
+    [commitInstantPatch]
   );
 
   const handleClearFilters = useCallback(() => {
-    setInputDraft({
-      key: urlInputKey,
+    commitInstantPatch({
       search: "",
+      selectedCategories: [],
       minPrice: "",
       maxPrice: "",
+      sortBy: "",
+      page: 1,
     });
-    if (rawQueryString !== "") {
-      router.push(pathname, { scroll: false });
-    }
-  }, [urlInputKey, rawQueryString, pathname, router]);
+  }, [commitInstantPatch]);
 
   const invalidPriceRange = isPriceRangeInvalid(minPrice, maxPrice);
 

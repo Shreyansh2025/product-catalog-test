@@ -210,4 +210,23 @@ describe("useCatalogState URL synchronization", () => {
     expect(pushMock).not.toHaveBeenCalled();
     expect(replaceMock).not.toHaveBeenCalled();
   });
+
+  it("applies optimistic category and sort updates immediately before router.push resolves", () => {
+    // Simulate async router.push that has not updated searchParams yet
+    pushMock.mockImplementation(() => {});
+
+    const { result } = renderHook(() =>
+      useCatalogState({ products: TEST_PRODUCTS, loading: false, error: null })
+    );
+
+    act(() => {
+      result.current.handleToggleCategory("watches");
+    });
+
+    // Category state updates synchronously even before useSearchParams changes
+    expect(result.current.selectedCategories).toEqual(["watches"]);
+    expect(pushMock).toHaveBeenCalledWith("/?categories=watches", {
+      scroll: false,
+    });
+  });
 });
