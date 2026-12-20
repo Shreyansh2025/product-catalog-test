@@ -1,6 +1,6 @@
-# CatalogCore — Product Catalog
+# Product Catalog
 
-A responsive e-commerce product catalog built with **Next.js 16 (App Router, JavaScript)**, **React 19**, and **Tailwind CSS v4**, powered by the [DummyJSON Products API](https://dummyjson.com/products?limit=100).
+A responsive product catalog built with **Next.js 16 (App Router, JavaScript)**, **React 19**, and **Tailwind CSS v4**, powered by the [DummyJSON Products API](https://dummyjson.com/products?limit=100).
 
 **Live Demo:** [https://product-catalog-bonc.vercel.app/](https://product-catalog-bonc.vercel.app/)  
 **Repository:** [https://github.com/Shreyansh2025/product-catalog-test](https://github.com/Shreyansh2025/product-catalog-test)
@@ -11,18 +11,18 @@ A responsive e-commerce product catalog built with **Next.js 16 (App Router, Jav
 
 | Desktop — Light Mode | Desktop — Dark Mode |
 | --- | --- |
-| ![CatalogCore Desktop Light Mode](docs/screenshots/desktop-light.png) | ![CatalogCore Desktop Dark Mode](docs/screenshots/desktop-dark.png) |
+| ![Product Catalog Desktop Light Mode](docs/screenshots/desktop-light.png) | ![Product Catalog Desktop Dark Mode](docs/screenshots/desktop-dark.png) |
 
 | Shopping Cart & `SAVE10` Discount | Product Details Modal | Mobile View (360px) |
 | --- | --- | --- |
-| ![CatalogCore Cart Drawer](docs/screenshots/desktop-cart.png) | ![CatalogCore Product Modal](docs/screenshots/desktop-modal.png) | ![CatalogCore Mobile 360px](docs/screenshots/mobile-360.png) |
+| ![Product Catalog Cart Drawer](docs/screenshots/desktop-cart.png) | ![Product Catalog Product Modal](docs/screenshots/desktop-modal.png) | ![Product Catalog Mobile 360px](docs/screenshots/mobile-360.png) |
 
 ---
 
 ## Features
 
 - **Title-Only Debounced Search:** 300ms debounced, case-insensitive, whitespace-trimmed search strictly matching product titles (excluding brand-only and tag-only matches), with an inline clear button.
-- **Combined Multi-Filter & Sorting:** Multi-select category checkboxes with selected-count badge, inclusive min/max price filtering with invalid-range detection (`min > max`) and one-click **Swap** / **Clear**, removable active filter chips, **Reset all filters**, and 5 sorting modes:
+- **Combined Multi-Filter & Sorting:** Multi-select category checkboxes with selected-count indicator, inclusive min/max price filtering with invalid-range detection (`min > max`) and one-click **Swap** / **Clear**, removable active filter chips, **Reset all filters**, and 5 sorting modes:
   - Price: Low to High (`price-asc`)
   - Price: High to Low (`price-desc`)
   - Rating: High to Low (`rating-desc`)
@@ -31,7 +31,7 @@ A responsive e-commerce product catalog built with **Next.js 16 (App Router, Jav
 - **URL State Synchronization & Browser History:** Search (`q`), categories (`categories`), price range (`min`, `max`), sort (`sort`), and pagination (`page`, 12 items/page) stay synced with URL query parameters so refreshing, sharing links, and using browser **Back/Forward** restore the exact catalog view while invalid parameters are safely cleaned up.
 - **Persistent Shopping Cart & `SAVE10` Coupon Rules:** Slide-over cart drawer backed by `localStorage` via `useSyncExternalStore` with cross-tab sync, quantity clamping (`1` to `product.stock`), clear-cart control, safe corrupted-storage recovery, and `SAVE10` (10% off on `$500+` subtotals with automatic removal and explanation if subtotal drops below `$500`).
 - **Product Details Modal & Gallery:** Multi-image gallery with thumbnail switching, click-to-enlarge full-size image lightbox, layered `Escape` handling, body scroll lock, specifications, non-clickable tags, and customer reviews.
-- **Responsive Light/Dark UI & Accessibility:** `CatalogCore` visual theme with `Outfit` headings and `Source Sans 3` body text (`next/font/google`), neutral slate + royal-blue palette across light and dark modes, semantic landmarks, skip-to-content link, unique `useId()` form labels across desktop/mobile panels, semantic `<button>` controls, and layouts verified from `360px` mobile to `1440px` desktop.
+- **Minimal Light/Dark UI & Accessibility:** Warm Stone (light) and Neutral Zinc (dark) monochrome palette with `Geist` typography (`next/font/google`), zero-flash theme persistence, semantic landmarks, skip-to-content link, unique `useId()` form labels across desktop/mobile panels, semantic `<button>` controls, and responsive layouts verified from `360px` mobile to `1440px` desktop.
 
 ---
 
@@ -39,7 +39,7 @@ A responsive e-commerce product catalog built with **Next.js 16 (App Router, Jav
 
 - **Framework:** Next.js `16.5.3` (App Router, JavaScript)
 - **UI Library:** React `19.3.1`
-- **Styling & Typography:** Tailwind CSS `v4.3.3` (`@tailwindcss/postcss`), `Outfit` & `Source Sans 3` via `next/font/google`
+- **Styling & Typography:** Tailwind CSS `v4.3.3` (`@tailwindcss/postcss`), `Geist` & `Geist_Mono` via `next/font/google`
 - **Data Source:** DummyJSON Products REST API (`https://dummyjson.com/products?limit=100`)
 - **Linting:** ESLint `10` with `eslint-config-next`
 
@@ -87,14 +87,14 @@ None required. The application fetches catalog data directly from the public Dum
 │   └── screenshots/                # Desktop, dark mode, cart, modal, and mobile screenshots
 └── src/
     ├── app/
-    │   ├── globals.css             # Tailwind CSS v4 import, class-based dark variant, font tokens
-    │   ├── layout.js               # Root Server Component, Outfit & Source Sans 3 fonts, SEO, skip link
+    │   ├── globals.css             # Tailwind CSS v4 import, class-based dark variant, Geist font tokens
+    │   ├── layout.js               # Root Server Component, Geist fonts, inline theme init, SEO, skip link
     │   └── page.js                 # Top-level catalog composition wiring hooks, layout, overlays & toast
     ├── components/
-    │   ├── CartDrawer.jsx          # Slide-over cart, thumbnails, quantity controls, SAVE10 & price breakdown
+    │   ├── CartDrawer.jsx          # Slide-over cart, divided item list, quantity controls, SAVE10 & totals
     │   ├── FilterPanel.jsx         # Sort select, min/max price inputs, category checkboxes, unique useId()
-    │   ├── Footer.jsx              # Server-rendered semantic footer
-    │   ├── Header.jsx              # Sticky CatalogCore header with brand mark, SearchBar, ThemeToggle & Cart
+    │   ├── Footer.jsx              # Minimal single-bar semantic footer
+    │   ├── Header.jsx              # Sticky header with title, SearchBar, ThemeToggle & Cart button
     │   ├── MobileFilterDrawer.jsx  # Slide-over mobile filter drawer with Escape & scroll lock
     │   ├── Pagination.jsx          # Responsive pagination (compact mobile bar + numbered desktop buttons)
     │   ├── ProductCard.jsx         # Semantic <article> card with object-contain image, rating & review count
@@ -160,5 +160,4 @@ None required. The application fetches catalog data directly from the public Dum
 
 ## 6. AI Tools Disclosure
 
-- **Antigravity (Gemini):** Used as a coding assistant during setup and refinement—including troubleshooting Windows Application Control with Next.js 16 / Tailwind CSS v4 (`@next/swc-wasm-nodejs` + `--webpack`), refactoring hooks (`useCart`, `useCatalogState`, `useDialogFocus`) and pure utilities (`filterProducts`, `catalogUrl`, `couponUtils`, `cart`), tightening accessibility and responsive behavior, verifying builds/browser flows, and keeping this README accurate.
-- **Google Stitch:** Used solely as a visual design direction and token reference (`CatalogCore` branding, neutral slate + royal-blue palette, `Outfit` / `Source Sans 3` typography pairing, and card/cart layout hierarchy)—no static Stitch HTML or vanilla JS was copied into the project.
+- **Antigravity (Gemini):** Used as a coding assistant during setup and refinement—including troubleshooting Windows Application Control with Next.js 16 / Tailwind CSS v4 (`@next/swc-wasm-nodejs` + `--webpack`), refactoring hooks (`useCart`, `useCatalogState`, `useDialogFocus`) and pure utilities (`filterProducts`, `catalogUrl`, `couponUtils`, `cart`), tightening accessibility and responsive behavior, refining the Warm Stone / Neutral Zinc UI, verifying builds/browser flows, and keeping this README accurate.
