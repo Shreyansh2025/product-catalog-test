@@ -1,54 +1,46 @@
-import { useState, useSyncExternalStore } from "react";
+import { useState, useMemo, useCallback, useSyncExternalStore } from "react";
 import {
-  MIN_COUPON_SUBTOTAL,
+  CART_STORAGE_KEY,
+  EMPTY_CART,
   VALID_COUPON,
   calculateCartTotals,
+  parseStoredCart,
+  addItemToCart,
+  updateCartItemQuantity,
+  removeCartItem,
 } from "@/utils/cart";
-
-const STORAGE_KEY = "product-catalog-cart";
-const EMPTY_CART = { items: [], coupon: "" };
+import { evaluateCouponApplication } from "@/utils/couponUtils";
 
 const listeners = new Set();
-let cachedRaw = null;
+let cachedRaw = undefined;
 let cachedCart = EMPTY_CART;
 
 function notifyListeners() {
   listeners.forEach((listener) => listener());
 }
 
-function readCartFromStorage() {
+function getSafeStorage() {
+  if (typeof window === "undefined") return null;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function readCartFromStorage() {
+  const storage = getSafeStorage();
+  if (!storage) return EMPTY_CART;
+
+  try {
+    const raw = storage.getItem(CART_STORAGE_KEY);
     if (raw === cachedRaw) return cachedCart;
+
     cachedRaw = raw;
-
-    if (!raw) {
-      cachedCart = EMPTY_CART;
-      return cachedCart;
-    }
-
-    const parsed = JSON.parse(raw);
-    const items = Array.isArray(parsed.items)
-      ? parsed.items
-          .filter((item) => item && item.id != null && item.stock > 0)
-          .map((item) => ({
-            ...item,
-            quantity: Math.min(
-              item.stock,
-              Math.max(1, Number(item.quantity) || 1)
-            ),
-          }))
-      : [];
-
-    const { subtotal } = calculateCartTotals(items, "");
-    const coupon =
-      parsed.coupon === VALID_COUPON && subtotal >= MIN_COUPON_SUBTOTAL
-        ? VALID_COUPON
-        : "";
-
-    cachedCart = { items, coupon };
+    cachedCart = parseStoredCart(raw);
     return cachedCart;
   } catch {
+    cachedRaw = undefined;
     cachedCart = EMPTY_CART;
     return cachedCart;
   }
@@ -59,9 +51,14 @@ function writeCartToStorage(nextCart) {
   cachedRaw = raw;
   cachedCart = nextCart;
 
-  try {
-    localStorage.setItem(STORAGE_KEY, raw);
-  } catch {}
+  const storage = getSafeStorage();
+  if (storage) {
+    try {
+      storage.setItem(CART_STORAGE_KEY, raw);
+    } catch {
+      // Storage may be unavailable or full; keep in-memory state updated.
+    }
+  }
 
   notifyListeners();
 }
@@ -69,9 +66,15 @@ function writeCartToStorage(nextCart) {
 function subscribe(listener) {
   listeners.add(listener);
 
+  if (typeof window === "undefined") {
+    return () => {
+      listeners.delete(listener);
+    };
+  }
+
   function handleStorage(event) {
-    if (event.key === STORAGE_KEY) {
-      cachedRaw = null;
+    if (event.key === CART_STORAGE_KEY || event.key === null) {
+      cachedRaw = undefined;
       listener();
     }
   }
@@ -87,120 +90,114 @@ function getServerSnapshot() {
   return EMPTY_CART;
 }
 
+export function resetCartStoreCache() {
+  cachedRaw = undefined;
+  cachedCart = EMPTY_CART;
+}
+
 export function useCart() {
   const cart = useSyncExternalStore(
     subscribe,
     readCartFromStorage,
     getServerSnapshot
   );
-  const [couponMessage, setCouponMessage] = useState("");
+  const [couponFeedback, setCouponFeedback] = useState(null);
 
   const { items, coupon } = cart;
-  const { subtotal, discount, total, itemCount } = calculateCartTotals(
-    items,
-    coupon
+  const { subtotal, discount, total, itemCount } = useMemo(
+    () => calculateCartTotals(items, coupon),
+    [items, coupon]
   );
 
-  function updateCartItems(nextItems) {
-    const current = readCartFromStorage();
-    const { subtotal: nextSubtotal } = calculateCartTotals(nextItems, "");
-
-    let nextCoupon = current.coupon;
-    if (
-      current.coupon === VALID_COUPON &&
-      nextSubtotal < MIN_COUPON_SUBTOTAL
-    ) {
-      nextCoupon = "";
-      setCouponMessage(
-        `SAVE10 was removed because your subtotal dropped below $${MIN_COUPON_SUBTOTAL}.`
-      );
+  // Guarantee applied-coupon success and coupon-removal warning never conflict
+  const resolvedCouponFeedback = useMemo(() => {
+    if (!couponFeedback) return null;
+    if (coupon === VALID_COUPON && couponFeedback.type === "removed") {
+      return null;
     }
+    if (coupon !== VALID_COUPON && couponFeedback.type === "success") {
+      return null;
+    }
+    return couponFeedback;
+  }, [coupon, couponFeedback]);
 
-    writeCartToStorage({ items: nextItems, coupon: nextCoupon });
-  }
-
-  function addItem(product) {
-    if (product.stock <= 0) return;
-
+  const addItem = useCallback((product) => {
     const current = readCartFromStorage();
-    const existing = current.items.find((item) => item.id === product.id);
+    const result = addItemToCart(current, product);
+    if (!result.added) return false;
 
-    const nextItems = existing
-      ? current.items.map((item) =>
-          item.id === product.id
-            ? { ...item, quantity: Math.min(item.stock, item.quantity + 1) }
-            : item
-        )
-      : [
-          ...current.items,
-          {
-            id: product.id,
-            title: product.title,
-            price: product.price,
-            thumbnail: product.thumbnail,
-            brand: product.brand || "",
-            category: product.category || "",
-            stock: product.stock,
-            quantity: 1,
-          },
-        ];
+    writeCartToStorage(result.cart);
+    if (result.wasAutoRemoved && result.feedback) {
+      setCouponFeedback(result.feedback);
+    }
+    return true;
+  }, []);
 
-    updateCartItems(nextItems);
-  }
-
-  function updateQuantity(id, delta) {
+  const updateQuantity = useCallback((id, delta) => {
     const current = readCartFromStorage();
-    const nextItems = current.items.map((item) =>
-      item.id === id
-        ? {
-            ...item,
-            quantity: Math.min(item.stock, Math.max(1, item.quantity + delta)),
-          }
-        : item
-    );
+    const result = updateCartItemQuantity(current, id, delta);
+    if (result.cart === current) return;
 
-    updateCartItems(nextItems);
-  }
+    writeCartToStorage(result.cart);
+    if (result.wasAutoRemoved && result.feedback) {
+      setCouponFeedback(result.feedback);
+    }
+  }, []);
 
-  function removeItem(id) {
+  const removeItem = useCallback((id) => {
     const current = readCartFromStorage();
-    const nextItems = current.items.filter((item) => item.id !== id);
-    updateCartItems(nextItems);
-  }
+    const result = removeCartItem(current, id);
+    if (result.cart === current) return;
 
-  function applyCoupon(code) {
+    writeCartToStorage(result.cart);
+    if (result.wasAutoRemoved && result.feedback) {
+      setCouponFeedback(result.feedback);
+    } else if (result.cart.items.length === 0) {
+      setCouponFeedback(null);
+    }
+  }, []);
+
+  const clearCart = useCallback(() => {
+    writeCartToStorage(EMPTY_CART);
+    setCouponFeedback(null);
+  }, []);
+
+  const applyCoupon = useCallback((code) => {
     const current = readCartFromStorage();
     const { subtotal: currentSubtotal } = calculateCartTotals(
       current.items,
       ""
     );
-    const cleaned = code.trim().toUpperCase();
+    const evaluation = evaluateCouponApplication(
+      code,
+      currentSubtotal,
+      current.coupon
+    );
 
-    if (cleaned !== VALID_COUPON) {
-      setCouponMessage("Invalid coupon code.");
-      return;
+    if (evaluation.coupon !== current.coupon) {
+      writeCartToStorage({ items: current.items, coupon: evaluation.coupon });
     }
-    if (currentSubtotal < MIN_COUPON_SUBTOTAL) {
-      setCouponMessage(
-        `SAVE10 requires a subtotal of $${MIN_COUPON_SUBTOTAL} or more.`
-      );
-      return;
-    }
+    setCouponFeedback(evaluation.feedback);
+    return evaluation.ok;
+  }, []);
 
-    writeCartToStorage({ items: current.items, coupon: VALID_COUPON });
-    setCouponMessage("SAVE10 applied! 10% off.");
-  }
-
-  function removeCoupon() {
+  const removeCoupon = useCallback(() => {
     const current = readCartFromStorage();
-    writeCartToStorage({ items: current.items, coupon: "" });
-    setCouponMessage("");
-  }
+    if (current.coupon !== "") {
+      writeCartToStorage({ items: current.items, coupon: "" });
+    }
+    setCouponFeedback(null);
+  }, []);
+
+  const clearCouponFeedback = useCallback(() => {
+    setCouponFeedback(null);
+  }, []);
 
   return {
     items,
     coupon,
-    couponMessage,
+    couponFeedback: resolvedCouponFeedback,
+    couponMessage: resolvedCouponFeedback?.message || "",
     subtotal,
     discount,
     total,
@@ -208,7 +205,9 @@ export function useCart() {
     addItem,
     updateQuantity,
     removeItem,
+    clearCart,
     applyCoupon,
     removeCoupon,
+    clearCouponFeedback,
   };
 }
