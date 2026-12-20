@@ -75,7 +75,7 @@ export function ProductModal({
   return (
     <>
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-xs"
+        className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/55"
         onClick={onClose}
       >
         <div
@@ -83,13 +83,13 @@ export function ProductModal({
           aria-modal="true"
           aria-labelledby="product-modal-title"
           onClick={(e) => e.stopPropagation()}
-          className="relative max-w-3xl w-full max-h-[90vh] overflow-y-auto overscroll-contain rounded-2xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 shadow-2xl"
+          className="relative max-w-3xl w-full max-h-[90vh] overflow-y-auto overscroll-contain rounded-lg bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 border border-stone-200 dark:border-zinc-800 shadow-xl"
         >
           <button
             type="button"
             onClick={onClose}
             aria-label="Close product details"
-            className="absolute top-3.5 right-3.5 z-10 w-9 h-9 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40"
+            className="absolute top-3 right-3 z-10 w-8 h-8 flex items-center justify-center rounded-md text-stone-500 dark:text-zinc-400 hover:bg-stone-100 dark:hover:bg-zinc-800 hover:text-stone-900 dark:hover:text-zinc-100 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/20 dark:focus-visible:ring-zinc-100/25"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -113,7 +113,7 @@ export function ProductModal({
                 type="button"
                 onClick={() => activeImage && setIsImageZoomed(true)}
                 aria-label={`View full-size image of ${product.title}`}
-                className="relative aspect-square w-full rounded-xl bg-slate-50 dark:bg-white border border-slate-200 dark:border-slate-800 p-4 flex items-center justify-center overflow-hidden cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40"
+                className="relative aspect-square w-full rounded-md bg-stone-100/80 dark:bg-white border border-stone-200 dark:border-zinc-800 p-4 flex items-center justify-center overflow-hidden cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/25"
               >
                 <ProductImage
                   src={activeImage}
@@ -123,8 +123,8 @@ export function ProductModal({
               </button>
 
               {activeImage && (
-                <p className="mt-2 text-xs text-center text-slate-500 dark:text-slate-400">
-                  Click image to inspect full size
+                <p className="mt-2 text-xs text-center text-stone-500 dark:text-zinc-400">
+                  Click image to enlarge
                 </p>
               )}
 
@@ -143,16 +143,16 @@ export function ProductModal({
                         onClick={() => setActiveImageIndex(index)}
                         aria-label={`View image ${index + 1} of ${images.length}`}
                         aria-pressed={isActive}
-                        className={`relative w-14 h-14 rounded-lg bg-slate-50 dark:bg-white border p-1 overflow-hidden cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 ${
+                        className={`relative w-14 h-14 rounded-md bg-stone-100/80 dark:bg-white border p-1 overflow-hidden cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/25 ${
                           isActive
-                            ? "border-blue-600 ring-2 ring-blue-600/25"
-                            : "border-slate-200 dark:border-slate-700 hover:border-slate-400"
+                            ? "border-stone-900 dark:border-zinc-100 ring-1 ring-stone-900 dark:ring-zinc-100"
+                            : "border-stone-200 dark:border-zinc-700 hover:border-stone-400 dark:hover:border-zinc-500"
                         }`}
                       >
                         <ProductImage
                           src={src}
                           alt={`${product.title} thumbnail ${index + 1}`}
-                          fallbackIconClassName="w-5 h-5 text-slate-300"
+                          fallbackIconClassName="w-5 h-5 text-stone-300"
                         />
                       </button>
                     );
@@ -163,44 +163,43 @@ export function ProductModal({
 
             <div className="flex flex-col">
               {(categoryLabel || product.brand) && (
-                <div className="pr-10 flex flex-wrap items-center gap-1.5 text-xs">
+                <p className="pr-8 text-xs text-stone-500 dark:text-zinc-400">
                   {categoryLabel && (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-semibold capitalize">
-                      {categoryLabel}
-                    </span>
+                    <span className="capitalize">{categoryLabel}</span>
                   )}
+                  {categoryLabel && product.brand && " · "}
                   {product.brand && (
-                    <span className="text-slate-500 dark:text-slate-400 font-medium">
+                    <span className="font-medium text-stone-700 dark:text-zinc-300">
                       {product.brand}
                     </span>
                   )}
-                </div>
+                </p>
               )}
 
               <h2
                 id="product-modal-title"
-                className="mt-2 pr-10 font-heading text-xl sm:text-2xl font-bold text-slate-900 dark:text-white leading-tight"
+                className="mt-1 pr-8 text-lg sm:text-xl font-semibold text-stone-900 dark:text-zinc-100 leading-snug"
               >
                 {product.title}
               </h2>
 
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-sm">
                 {product.rating != null && (
-                  <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
+                  <div className="flex items-center gap-1 text-stone-600 dark:text-zinc-400">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       viewBox="0 0 24 24"
                       fill="currentColor"
-                      className="w-4 h-4 text-amber-400 shrink-0"
+                      className="w-4 h-4 text-amber-500 shrink-0"
                       aria-hidden="true"
                     >
                       <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                     </svg>
-                    <span className="font-semibold text-slate-900 dark:text-white">
+                    <span className="font-medium text-stone-900 dark:text-zinc-100">
                       {Number(product.rating).toFixed(1)}
                     </span>
                     {reviews.length > 0 && (
-                      <span className="text-xs text-slate-500 dark:text-slate-400">
+                      <span className="text-xs text-stone-500 dark:text-zinc-400">
                         ({reviews.length}{" "}
                         {reviews.length === 1 ? "review" : "reviews"})
                       </span>
@@ -209,12 +208,12 @@ export function ProductModal({
                 )}
 
                 <span
-                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                  className={`text-xs font-medium ${
                     isOutOfStock
-                      ? "bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300"
+                      ? "text-rose-600 dark:text-rose-400"
                       : isLowStock
-                        ? "bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300"
-                        : "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300"
+                        ? "text-amber-700 dark:text-amber-400"
+                        : "text-emerald-700 dark:text-emerald-400"
                   }`}
                 >
                   {isOutOfStock
@@ -225,16 +224,16 @@ export function ProductModal({
                 </span>
               </div>
 
-              <div className="mt-4 flex items-center flex-wrap gap-2.5">
-                <span className="font-heading text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+              <div className="mt-3 flex items-baseline flex-wrap gap-2">
+                <span className="text-2xl font-semibold text-stone-900 dark:text-zinc-100">
                   ${Number(product.price || 0).toFixed(2)}
                 </span>
                 {showDiscount && (
                   <>
-                    <span className="text-sm text-slate-400 dark:text-slate-500 line-through">
+                    <span className="text-sm text-stone-400 dark:text-zinc-500 line-through">
                       ${originalPrice.toFixed(2)}
                     </span>
-                    <span className="rounded-full bg-rose-600 text-white text-xs font-bold px-2.5 py-0.5">
+                    <span className="rounded bg-stone-100 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300 text-xs font-medium px-1.5 py-0.5">
                       -{discountPercent}%
                     </span>
                   </>
@@ -242,17 +241,17 @@ export function ProductModal({
               </div>
 
               {product.description && (
-                <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                <p className="mt-3.5 text-sm leading-relaxed text-stone-600 dark:text-zinc-300">
                   {product.description}
                 </p>
               )}
 
               {tags.length > 0 && (
-                <div className="mt-3.5 flex flex-wrap gap-1.5">
+                <div className="mt-3 flex flex-wrap gap-1.5">
                   {tags.map((tag) => (
                     <span
                       key={tag}
-                      className="px-2.5 py-0.5 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 text-xs font-medium"
+                      className="px-2 py-0.5 rounded bg-stone-100 dark:bg-zinc-800 text-stone-600 dark:text-zinc-400 text-xs"
                     >
                       #{tag}
                     </span>
@@ -261,13 +260,13 @@ export function ProductModal({
               )}
 
               {detailItems.length > 0 && (
-                <dl className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5 text-xs">
+                <dl className="mt-4 pt-4 border-t border-stone-200 dark:border-zinc-800 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5 text-xs">
                   {detailItems.map((item) => (
                     <div key={item.label}>
-                      <dt className="font-semibold text-slate-500 dark:text-slate-400">
+                      <dt className="font-medium text-stone-500 dark:text-zinc-400">
                         {item.label}
                       </dt>
-                      <dd className="mt-0.5 text-slate-900 dark:text-slate-100">
+                      <dd className="mt-0.5 text-stone-900 dark:text-zinc-100">
                         {item.value}
                       </dd>
                     </div>
@@ -280,7 +279,7 @@ export function ProductModal({
                   type="button"
                   disabled={disabled}
                   onClick={() => onAddToCart(product)}
-                  className="w-full h-11 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white dark:bg-blue-500 dark:hover:bg-blue-400 disabled:bg-slate-200 disabled:text-slate-500 dark:disabled:bg-slate-800 dark:disabled:text-slate-500 text-sm font-semibold cursor-pointer disabled:cursor-not-allowed transition-colors shadow-xs disabled:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
+                  className="w-full h-10 px-4 rounded-md bg-stone-900 hover:bg-stone-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 disabled:bg-stone-200 disabled:text-stone-500 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 text-sm font-medium cursor-pointer disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/25 focus-visible:ring-offset-1 dark:focus-visible:ring-zinc-100/30 dark:focus-visible:ring-offset-zinc-900"
                 >
                   {isOutOfStock
                     ? "Out of Stock"
@@ -295,12 +294,12 @@ export function ProductModal({
           </div>
 
           {reviews.length > 0 && (
-            <div className="border-t border-slate-200 dark:border-slate-800 px-5 sm:px-6 py-5">
-              <h3 className="font-heading text-sm font-semibold text-slate-900 dark:text-white mb-3">
+            <div className="border-t border-stone-200 dark:border-zinc-800 px-5 sm:px-6 py-5">
+              <h3 className="text-sm font-semibold text-stone-900 dark:text-zinc-100 mb-2">
                 Customer Reviews ({reviews.length})
               </h3>
 
-              <div className="space-y-3">
+              <div className="divide-y divide-stone-200 dark:divide-zinc-800">
                 {reviews.map((review, index) => {
                   const formattedDate =
                     review.date && !Number.isNaN(Date.parse(review.date))
@@ -314,19 +313,19 @@ export function ProductModal({
                   return (
                     <div
                       key={`${review.reviewerName || "review"}-${index}`}
-                      className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3.5"
+                      className="py-3 first:pt-1 last:pb-0"
                     >
                       <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="font-semibold text-slate-900 dark:text-white">
+                        <span className="font-medium text-stone-900 dark:text-zinc-100">
                           {review.reviewerName || "Customer"}
                         </span>
-                        <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
-                          <span className="inline-flex items-center gap-1 font-semibold text-slate-800 dark:text-slate-200">
+                        <div className="flex items-center gap-2 text-stone-500 dark:text-zinc-400">
+                          <span className="inline-flex items-center gap-1 font-medium text-stone-700 dark:text-zinc-300">
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               viewBox="0 0 24 24"
                               fill="currentColor"
-                              className="w-3.5 h-3.5 text-amber-400 shrink-0"
+                              className="w-3.5 h-3.5 text-amber-500 shrink-0"
                               aria-hidden="true"
                             >
                               <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
@@ -337,7 +336,7 @@ export function ProductModal({
                         </div>
                       </div>
                       {review.comment && (
-                        <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                        <p className="mt-1 text-xs leading-relaxed text-stone-600 dark:text-zinc-300">
                           {review.comment}
                         </p>
                       )}
@@ -355,14 +354,14 @@ export function ProductModal({
           role="dialog"
           aria-modal="true"
           aria-label={`Full-size preview of ${product.title}`}
-          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/85 cursor-zoom-out"
+          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/85 cursor-zoom-out"
           onClick={() => setIsImageZoomed(false)}
         >
           <button
             type="button"
             onClick={() => setIsImageZoomed(false)}
             aria-label="Close full-size image"
-            className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center rounded-xl bg-slate-900/90 text-white border border-slate-700 hover:bg-slate-800 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+            className="absolute top-4 right-4 w-9 h-9 flex items-center justify-center rounded-md bg-zinc-900/90 text-white border border-zinc-700 hover:bg-zinc-800 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-100/40"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -372,7 +371,7 @@ export function ProductModal({
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="w-5 h-5"
+              className="w-4 h-4"
               aria-hidden="true"
             >
               <path d="M18 6 6 18" />
@@ -382,7 +381,7 @@ export function ProductModal({
 
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative max-w-4xl max-h-[85vh] rounded-2xl bg-white p-4 overflow-hidden cursor-default shadow-2xl"
+            className="relative max-w-4xl max-h-[85vh] rounded-lg bg-white p-4 overflow-hidden cursor-default shadow-2xl"
           >
             <ProductImage
               src={activeImage}

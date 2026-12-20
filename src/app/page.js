@@ -61,13 +61,13 @@ function CatalogContent() {
         id="main-content"
         className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 flex-1"
       >
-        <h1 className="sr-only">CatalogCore Product Catalog</h1>
+        <h1 className="sr-only">Product Catalog</h1>
 
         <div className="flex flex-col md:flex-row gap-6">
           {!error && isSidebarOpen && (
             <aside
               aria-label="Product filters"
-              className="hidden md:block md:w-60 lg:w-64 shrink-0 sticky top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto"
+              className="hidden md:block md:w-56 lg:w-60 shrink-0 sticky top-18 self-start max-h-[calc(100vh-5.5rem)] overflow-y-auto pb-4 md:pr-5 md:border-r md:border-stone-200 dark:md:border-zinc-800"
             >
               <FilterPanel
                 categories={categories}
@@ -95,17 +95,17 @@ function CatalogContent() {
                     <button
                       type="button"
                       onClick={() => setIsFilterOpen(true)}
-                      className="md:hidden inline-flex items-center gap-2 h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/35"
+                      className="md:hidden inline-flex items-center gap-2 h-9 px-3 rounded-md border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-800 dark:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-800 text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/20 dark:focus-visible:ring-zinc-100/25"
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
-                        strokeWidth="2"
+                        strokeWidth="1.8"
                         strokeLinecap="round"
                         strokeLinejoin="round"
-                        className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0"
+                        className="w-4 h-4 text-stone-500 dark:text-zinc-400 shrink-0"
                         aria-hidden="true"
                       >
                         <line x1="21" x2="14" y1="4" y2="4" />
@@ -120,7 +120,7 @@ function CatalogContent() {
                       </svg>
                       <span>Filters</span>
                       {catalog.activeFilterCount > 0 && (
-                        <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-blue-600 text-white dark:bg-blue-500 text-xs font-bold">
+                        <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-stone-900 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs font-medium">
                           {catalog.activeFilterCount}
                         </span>
                       )}
@@ -130,17 +130,17 @@ function CatalogContent() {
                       type="button"
                       onClick={() => setIsSidebarOpen((prev) => !prev)}
                       aria-expanded={isSidebarOpen}
-                      className="hidden md:inline-flex items-center gap-2 h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/35"
+                      className="hidden md:inline-flex items-center gap-1.5 px-2 py-1.5 -ml-2 rounded-md text-stone-600 dark:text-zinc-400 hover:bg-stone-200/60 dark:hover:bg-zinc-800/80 hover:text-stone-900 dark:hover:text-zinc-100 text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/20 dark:focus-visible:ring-zinc-100/25"
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
-                        strokeWidth="2"
+                        strokeWidth="1.8"
                         strokeLinecap="round"
                         strokeLinejoin="round"
-                        className="w-4 h-4 shrink-0 text-slate-500 dark:text-slate-400"
+                        className="w-4 h-4 shrink-0"
                         aria-hidden="true"
                       >
                         <rect width="18" height="18" x="3" y="3" rx="2" />
@@ -150,7 +150,7 @@ function CatalogContent() {
                         {isSidebarOpen ? "Hide filters" : "Show filters"}
                       </span>
                       {!isSidebarOpen && catalog.activeFilterCount > 0 && (
-                        <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-blue-600 text-white dark:bg-blue-500 text-xs font-bold">
+                        <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-stone-900 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs font-medium">
                           {catalog.activeFilterCount}
                         </span>
                       )}
@@ -160,7 +160,7 @@ function CatalogContent() {
                   <p
                     role="status"
                     aria-live="polite"
-                    className="text-sm font-medium text-slate-600 dark:text-slate-400"
+                    className="text-sm text-stone-500 dark:text-zinc-400"
                   >
                     {catalog.resultsText}
                   </p>
@@ -169,7 +169,7 @@ function CatalogContent() {
                 {catalog.activeChips.length > 0 && (
                   <div
                     aria-label="Active filters"
-                    className="flex flex-wrap items-center gap-2 mb-4"
+                    className="flex flex-wrap items-center gap-1.5 mb-4"
                   >
                     {catalog.activeChips.map((chip) => (
                       <button
@@ -177,7 +177,7 @@ function CatalogContent() {
                         type="button"
                         onClick={chip.onRemove}
                         aria-label={`Remove filter ${chip.label}`}
-                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-blue-200 dark:border-blue-900 bg-blue-50/90 dark:bg-blue-950/50 text-blue-800 dark:text-blue-200 hover:bg-blue-100 dark:hover:bg-blue-950 text-xs font-semibold cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/35"
+                        className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-700 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800 text-xs font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/20 dark:focus-visible:ring-zinc-100/25"
                       >
                         <span
                           className={chip.capitalize ? "capitalize" : undefined}
@@ -186,7 +186,7 @@ function CatalogContent() {
                         </span>
                         <span
                           aria-hidden="true"
-                          className="text-blue-500 dark:text-blue-400 text-sm leading-none"
+                          className="text-stone-400 dark:text-zinc-500 text-sm leading-none"
                         >
                           ×
                         </span>
@@ -197,7 +197,7 @@ function CatalogContent() {
                       <button
                         type="button"
                         onClick={catalog.handleClearFilters}
-                        className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline px-2 py-1 cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40"
+                        className="text-xs font-medium text-rose-600 dark:text-rose-400 hover:underline px-1.5 py-1 cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/30"
                       >
                         Clear all
                       </button>
@@ -269,25 +269,23 @@ function CatalogContent() {
           role="status"
           aria-live="polite"
           aria-atomic="true"
-          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 z-[70] sm:max-w-sm flex items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-4 py-3 shadow-lg"
+          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 z-[70] sm:max-w-sm flex items-center gap-2.5 rounded-lg border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 px-3.5 py-2.5 shadow-lg"
         >
-          <span className="w-6 h-6 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="w-3.5 h-3.5"
-              aria-hidden="true"
-            >
-              <path d="M20 6 9 17l-5-5" />
-            </svg>
-          </span>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0"
+            aria-hidden="true"
+          >
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
           <p className="text-sm flex-1 min-w-0 truncate">
-            Added <span className="font-semibold">{toast.title}</span>
+            Added <span className="font-medium">{toast.title}</span>
           </p>
           <button
             type="button"
@@ -296,7 +294,7 @@ function CatalogContent() {
               setSelectedProduct(null);
               setIsCartOpen(true);
             }}
-            className="shrink-0 text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer rounded px-1 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/35"
+            className="shrink-0 text-xs font-medium text-stone-900 dark:text-zinc-100 underline underline-offset-2 hover:opacity-80 cursor-pointer rounded px-1 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/20 dark:focus-visible:ring-zinc-100/25"
           >
             View Cart
           </button>
@@ -304,7 +302,7 @@ function CatalogContent() {
             type="button"
             onClick={() => setToast(null)}
             aria-label="Dismiss notification"
-            className="shrink-0 w-6 h-6 flex items-center justify-center rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/35"
+            className="shrink-0 w-6 h-6 flex items-center justify-center rounded text-stone-400 hover:text-stone-700 dark:hover:text-zinc-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/20 dark:focus-visible:ring-zinc-100/25"
           >
             ×
           </button>
@@ -336,7 +334,7 @@ export default function Home() {
     <Suspense
       fallback={
         <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-10 flex-1">
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <p className="text-sm text-stone-600 dark:text-zinc-400">
             Loading catalog...
           </p>
         </div>

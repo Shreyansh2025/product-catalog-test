@@ -25,7 +25,7 @@ export function MobileFilterDrawer({
 
   return (
     <div
-      className="md:hidden fixed inset-0 z-50 flex bg-slate-950/50 backdrop-blur-[2px]"
+      className="md:hidden fixed inset-0 z-50 flex bg-black/50"
       onClick={onClose}
     >
       <aside
@@ -33,12 +33,12 @@ export function MobileFilterDrawer({
         aria-modal="true"
         aria-labelledby="mobile-filter-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-[88vw] max-w-sm h-full bg-white dark:bg-slate-900 flex flex-col shadow-2xl border-r border-slate-200 dark:border-slate-800"
+        className="w-[88vw] max-w-sm h-full bg-white dark:bg-zinc-950 flex flex-col shadow-xl border-r border-stone-200 dark:border-zinc-800"
       >
-        <div className="flex items-center justify-between px-4 py-3.5 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex items-center justify-between px-4 py-3.5 border-b border-stone-200 dark:border-zinc-800">
           <h2
             id="mobile-filter-title"
-            className="font-heading text-base font-semibold text-slate-900 dark:text-white"
+            className="text-sm font-semibold text-stone-900 dark:text-zinc-100"
           >
             Filters &amp; Sort
           </h2>
@@ -46,7 +46,7 @@ export function MobileFilterDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close filters"
-            className="inline-flex items-center justify-center h-9 px-3 text-sm font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/35 dark:focus-visible:ring-blue-400/40"
+            className="px-2 py-1 text-sm font-medium text-stone-600 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-zinc-100 hover:bg-stone-100 dark:hover:bg-zinc-800 rounded-md cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/20 dark:focus-visible:ring-zinc-100/25"
           >
             Close
           </button>
@@ -70,11 +70,11 @@ export function MobileFilterDrawer({
           />
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 p-4">
+        <div className="border-t border-stone-200 dark:border-zinc-800 p-4">
           <button
             type="button"
             onClick={onClose}
-            className="w-full h-11 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400 text-white text-sm font-semibold cursor-pointer transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
+            className="w-full h-10 px-4 rounded-md bg-stone-900 hover:bg-stone-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/25 dark:focus-visible:ring-zinc-100/30"
           >
             Show {productCountLabel}
           </button>

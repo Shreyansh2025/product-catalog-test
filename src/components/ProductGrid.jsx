@@ -26,7 +26,7 @@ export function ProductGrid({
     return (
       <div role="status" aria-live="polite" aria-label="Loading products">
         <span className="sr-only">Loading products...</span>
-        <div className={`grid ${gridColsClass} gap-4 sm:gap-5`}>
+        <div className={`grid ${gridColsClass} gap-4`}>
           {Array.from({ length: 12 }).map((_, index) => (
             <ProductCardSkeleton key={index} />
           ))}
@@ -39,33 +39,31 @@ export function ProductGrid({
     return (
       <div
         role="alert"
-        className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 p-8 max-w-md mx-auto my-8 text-center flex flex-col items-center gap-3 shadow-xs"
+        className="rounded-lg border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 p-6 max-w-md mx-auto my-8 text-center flex flex-col items-center gap-2.5"
       >
-        <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="w-6 h-6"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="10" />
-            <line x1="12" x2="12" y1="8" y2="12" />
-            <line x1="12" x2="12.01" y1="16" y2="16" />
-          </svg>
-        </div>
-        <h2 className="font-heading text-lg font-semibold text-slate-900 dark:text-white">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="w-6 h-6 text-rose-600 dark:text-rose-400"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" x2="12" y1="8" y2="12" />
+          <line x1="12" x2="12.01" y1="16" y2="16" />
+        </svg>
+        <h2 className="text-base font-semibold text-stone-900 dark:text-zinc-100">
           Unable to load products
         </h2>
-        <p className="text-sm text-slate-600 dark:text-slate-400">{error}</p>
+        <p className="text-sm text-stone-600 dark:text-zinc-400">{error}</p>
         <button
           type="button"
           onClick={onRetry}
-          className="mt-2 h-10 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400 text-white text-sm font-semibold cursor-pointer transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
+          className="mt-2 h-9 px-4 rounded-md bg-stone-900 hover:bg-stone-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/25 dark:focus-visible:ring-zinc-100/30"
         >
           Retry
         </button>
@@ -97,37 +95,35 @@ export function ProductGrid({
     }
 
     return (
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 py-14 px-6 text-center flex flex-col items-center shadow-xs">
-        <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 flex items-center justify-center mb-3">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="w-6 h-6"
-            aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.3-4.3" />
-          </svg>
-        </div>
+      <div className="rounded-lg border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 py-12 px-6 text-center flex flex-col items-center">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="w-6 h-6 text-stone-400 dark:text-zinc-500 mb-2.5"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
 
-        <h2 className="font-heading text-lg font-semibold text-slate-900 dark:text-white">
+        <h2 className="text-base font-semibold text-stone-900 dark:text-zinc-100">
           {heading}
         </h2>
-        <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400 max-w-md">
+        <p className="mt-1 text-sm text-stone-600 dark:text-zinc-400 max-w-md">
           {description}
         </p>
 
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           {invalidPriceRange && onSwapPrices && (
             <button
               type="button"
               onClick={onSwapPrices}
-              className="h-10 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400 text-white text-sm font-semibold cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40"
+              className="h-9 px-3.5 rounded-md bg-stone-900 hover:bg-stone-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/25 dark:focus-visible:ring-zinc-100/30"
             >
               Swap min &amp; max
             </button>
@@ -136,7 +132,7 @@ export function ProductGrid({
             <button
               type="button"
               onClick={onClearPriceRange}
-              className="h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/35"
+              className="h-9 px-3.5 rounded-md border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-800 dark:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-800 text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/20 dark:focus-visible:ring-zinc-100/25"
             >
               Clear price range
             </button>
@@ -145,7 +141,7 @@ export function ProductGrid({
             <button
               type="button"
               onClick={onClearSearch}
-              className="h-10 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400 text-white text-sm font-semibold cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40"
+              className="h-9 px-3.5 rounded-md bg-stone-900 hover:bg-stone-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/25 dark:focus-visible:ring-zinc-100/30"
             >
               Clear search
             </button>
@@ -153,10 +149,10 @@ export function ProductGrid({
           <button
             type="button"
             onClick={onClearFilters}
-            className={`h-10 px-4 rounded-xl text-sm font-semibold cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/35 ${
+            className={`h-9 px-3.5 rounded-md text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/20 dark:focus-visible:ring-zinc-100/25 ${
               invalidPriceRange || trimmedSearch
-                ? "border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
-                : "bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400 text-white"
+                ? "border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-800 dark:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-800"
+                : "bg-stone-900 hover:bg-stone-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950"
             }`}
           >
             Reset all filters
@@ -171,7 +167,7 @@ export function ProductGrid({
   );
 
   return (
-    <div className={`grid ${gridColsClass} gap-4 sm:gap-5`}>
+    <div className={`grid ${gridColsClass} gap-4`}>
       {products.map((product) => (
         <ProductCard
           key={product.id}

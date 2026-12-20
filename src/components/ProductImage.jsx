@@ -6,7 +6,7 @@ export function ProductImage({
   alt,
   className = "w-full h-full object-contain",
   loading = "lazy",
-  fallbackIconClassName = "w-10 h-10 text-slate-300 dark:text-slate-400",
+  fallbackIconClassName = "w-9 h-9 text-stone-300 dark:text-zinc-400",
 }) {
   const [failedSrc, setFailedSrc] = useState(null);
   const [loadedSrc, setLoadedSrc] = useState(null);
@@ -20,7 +20,7 @@ export function ProductImage({
       <div
         role="img"
         aria-label={alt || "Product image unavailable"}
-        className="w-full h-full flex flex-col items-center justify-center gap-1.5 text-slate-400"
+        className="w-full h-full flex flex-col items-center justify-center gap-1.5 text-stone-400"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -47,7 +47,7 @@ export function ProductImage({
       {!isLoaded && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-slate-100/70 animate-pulse"
+          className="pointer-events-none absolute inset-0 bg-stone-100/80 animate-pulse"
         />
       )}
       {/* Native <img> allows direct CDN loading and custom fallback handling without proxy config */}

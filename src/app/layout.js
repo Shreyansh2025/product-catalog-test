@@ -1,41 +1,33 @@
-import { Outfit, Source_Sans_3 } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import "./globals.css";
 
-const outfit = Outfit({
-  variable: "--font-outfit",
+const geistSans = Geist({
+  variable: "--font-geist-sans",
   subsets: ["latin"],
-  display: "swap",
 });
 
-const sourceSans3 = Source_Sans_3({
-  variable: "--font-source-sans-3",
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
   subsets: ["latin"],
-  display: "swap",
 });
 
 export const metadata = {
-  title: "CatalogCore — Product Catalog",
+  title: "Product Catalog",
   description:
-    "Browse, search by title, filter by category and price, sort, and manage a persistent shopping cart with SAVE10 discounts.",
-  keywords: [
-    "CatalogCore",
-    "product catalog",
-    "online store",
-    "shopping cart",
-    "e-commerce",
-  ],
+    "Browse, search, filter, and sort products with a persistent shopping cart.",
+  keywords: ["product catalog", "online store", "shopping cart", "products"],
   openGraph: {
-    title: "CatalogCore — Product Catalog",
+    title: "Product Catalog",
     description:
       "Browse, search, filter, and sort products with a persistent shopping cart.",
     type: "website",
     locale: "en_US",
-    siteName: "CatalogCore",
+    siteName: "Product Catalog",
   },
   twitter: {
     card: "summary",
-    title: "CatalogCore — Product Catalog",
+    title: "Product Catalog",
     description:
       "Browse, search, filter, and sort products with a persistent shopping cart.",
   },
@@ -52,18 +44,18 @@ export default function RootLayout({ children }) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${outfit.variable} ${sourceSans3.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body
         id="top"
-        className="min-h-full flex flex-col font-sans bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 selection:bg-blue-600/15 selection:text-blue-900 dark:selection:bg-blue-400/25 dark:selection:text-blue-100"
+        className="min-h-full flex flex-col font-sans bg-stone-50 text-stone-900 dark:bg-zinc-950 dark:text-zinc-100"
       >
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-blue-600 focus:text-white focus:text-sm focus:font-medium focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-3.5 focus:py-2 focus:rounded-md focus:bg-stone-900 focus:text-white dark:focus:bg-zinc-100 dark:focus:text-zinc-950 focus:text-sm focus:font-medium focus:shadow-md focus:outline-none"
         >
           Skip to main content
         </a>
