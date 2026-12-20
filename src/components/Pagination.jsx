@@ -89,7 +89,7 @@ export function Pagination({ currentPage, totalPages, onPageChange }) {
               onClick={() => onPageChange(page)}
               className={`min-w-9 h-9 px-2.5 rounded-md border text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/20 dark:focus-visible:ring-zinc-100/25 ${
                 isActive
-                  ? "bg-stone-900 text-white border-stone-900 dark:bg-zinc-100 dark:text-zinc-950 dark:border-zinc-100"
+                  ? "bg-blue-600 text-white border-stone-600 dark:bg-zinc-100 dark:text-zinc-950 dark:border-zinc-100"
                   : "bg-white dark:bg-zinc-900 text-stone-700 dark:text-zinc-300 border-stone-200 dark:border-zinc-800 hover:bg-stone-100 dark:hover:bg-zinc-800"
               }`}
             >

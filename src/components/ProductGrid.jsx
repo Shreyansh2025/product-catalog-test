@@ -63,7 +63,7 @@ export function ProductGrid({
         <button
           type="button"
           onClick={onRetry}
-          className="mt-2 h-9 px-4 rounded-md bg-stone-900 hover:bg-stone-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/25 dark:focus-visible:ring-zinc-100/30"
+          className="mt-2 h-9 px-4 rounded-md bg-blue-600 hover:bg-blue-700 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/25 dark:focus-visible:ring-zinc-100/30"
         >
           Retry
         </button>
@@ -123,7 +123,7 @@ export function ProductGrid({
             <button
               type="button"
               onClick={onSwapPrices}
-              className="h-9 px-3.5 rounded-md bg-stone-900 hover:bg-stone-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/25 dark:focus-visible:ring-zinc-100/30"
+              className="h-9 px-3.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/25 dark:focus-visible:ring-zinc-100/30"
             >
               Swap min &amp; max
             </button>
@@ -141,7 +141,7 @@ export function ProductGrid({
             <button
               type="button"
               onClick={onClearSearch}
-              className="h-9 px-3.5 rounded-md bg-stone-900 hover:bg-stone-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/25 dark:focus-visible:ring-zinc-100/30"
+              className="h-9 px-3.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/25 dark:focus-visible:ring-zinc-100/30"
             >
               Clear search
             </button>
@@ -152,7 +152,7 @@ export function ProductGrid({
             className={`h-9 px-3.5 rounded-md text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/20 dark:focus-visible:ring-zinc-100/25 ${
               invalidPriceRange || trimmedSearch
                 ? "border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-800 dark:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-800"
-                : "bg-stone-900 hover:bg-stone-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950"
+                : "bg-blue-600 hover:bg-blue-700 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950"
             }`}
           >
             Reset all filters

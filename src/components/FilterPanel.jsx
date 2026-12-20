@@ -38,7 +38,7 @@ export function FilterPanel({
               type="button"
               onClick={onClearFilters}
               className="text-xs font-medium text-stone-600 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-zinc-100 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/20 dark:focus-visible:ring-zinc-100/25"
-            >
+            > 
               Reset all
             </button>
           )}
@@ -48,7 +48,7 @@ export function FilterPanel({
       <div>
         <label
           htmlFor={sortId}
-          className="block text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-zinc-400 mb-2"
+          className="block text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-zinc-400 mb-2"
         >
           Sort by
         </label>
@@ -68,7 +68,7 @@ export function FilterPanel({
 
       <div className="pt-4 border-t border-stone-200 dark:border-zinc-800">
         <fieldset>
-          <legend className="text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-zinc-400 mb-2">
+          <legend className="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-zinc-400 mb-2">
             Price ($)
           </legend>
 
@@ -150,11 +150,11 @@ export function FilterPanel({
       <div className="pt-4 border-t border-stone-200 dark:border-zinc-800">
         <fieldset>
           <div className="flex items-center justify-between gap-2 mb-2">
-            <legend className="text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-zinc-400">
+            <legend className="text-xs font-semibold uppercase tracking-wider text-stone-700 dark:text-zinc-400">
               Categories
             </legend>
             {selectedCount > 0 && (
-              <span className="text-xs text-stone-500 dark:text-zinc-400">
+              <span className="text-sm text-stone-500 dark:text-zinc-400">
                 {selectedCount} selected
               </span>
             )}
@@ -181,7 +181,7 @@ export function FilterPanel({
                 return (
                   <label
                     key={cat}
-                    className={`flex items-center gap-2.5 py-1 px-1.5 -mx-1.5 rounded-md text-sm capitalize cursor-pointer transition-colors ${
+                    className={`flex items-center gap-2.5 py-1 px-1.5 -mx-1.5 rounded-md text-medium capitalize cursor-pointer transition-colors ${
                       isChecked
                         ? "text-stone-900 dark:text-zinc-100 font-medium"
                         : "text-stone-600 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-900"
@@ -191,7 +191,7 @@ export function FilterPanel({
                       type="checkbox"
                       checked={isChecked}
                       onChange={() => onToggleCategory(cat)}
-                      className="w-4 h-4 shrink-0 rounded cursor-pointer accent-stone-900 dark:accent-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/20 dark:focus-visible:ring-zinc-100/25"
+                      className="w-4 h-4 shrink-0 rounded cursor-pointer accent-blue-600 dark:accent-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/20 dark:focus-visible:ring-zinc-100/25"
                     />
                     <span className="truncate">{labelText}</span>
                   </label>

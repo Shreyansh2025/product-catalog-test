@@ -83,7 +83,7 @@ export default function ProductCard({
           >
             <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
           </svg>
-          <span className="font-medium text-stone-700 dark:text-zinc-300">
+          <span className="font-medium text-stone-900 dark:text-zinc-300">
             {ratingValue}
           </span>
           {reviewCount > 0 && (
@@ -127,7 +127,7 @@ export default function ProductCard({
                 ? `Maximum stock reached for ${product.title}`
                 : `Add ${product.title} to cart`
           }
-          className="w-full h-9 px-3 rounded-md bg-stone-900 hover:bg-stone-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 disabled:bg-stone-200 disabled:text-stone-500 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 text-sm font-medium cursor-pointer disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/25 focus-visible:ring-offset-1 dark:focus-visible:ring-zinc-100/30 dark:focus-visible:ring-offset-zinc-900"
+          className="w-full h-9 px-3 rounded-md bg-blue-600 hover:bg-blue-700 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 disabled:bg-stone-200 disabled:text-stone-500 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 text-sm font-medium cursor-pointer disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/25 focus-visible:ring-offset-1 dark:focus-visible:ring-zinc-100/30 dark:focus-visible:ring-offset-zinc-900"
         >
           {isOutOfStock
             ? "Out of stock"

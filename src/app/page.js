@@ -67,7 +67,7 @@ function CatalogContent() {
           {!error && isSidebarOpen && (
             <aside
               aria-label="Product filters"
-              className="hidden md:block md:w-56 lg:w-60 shrink-0 sticky top-18 self-start max-h-[calc(100vh-5.5rem)] overflow-y-auto pb-4 md:pr-5 md:border-r md:border-stone-200 dark:md:border-zinc-800"
+              className="hidden md:block md:w-60 lg:w-64 shrink-0 self-start pb-4 md:pr-5 md:border-r md:border-stone-200 dark:md:border-zinc-800"
             >
               <FilterPanel
                 categories={categories}
@@ -120,7 +120,7 @@ function CatalogContent() {
                       </svg>
                       <span>Filters</span>
                       {catalog.activeFilterCount > 0 && (
-                        <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-stone-900 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs font-medium">
+                        <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-blue-600 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs font-medium">
                           {catalog.activeFilterCount}
                         </span>
                       )}
@@ -150,7 +150,7 @@ function CatalogContent() {
                         {isSidebarOpen ? "Hide filters" : "Show filters"}
                       </span>
                       {!isSidebarOpen && catalog.activeFilterCount > 0 && (
-                        <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-stone-900 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs font-medium">
+                        <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-blue-600 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs font-medium">
                           {catalog.activeFilterCount}
                         </span>
                       )}

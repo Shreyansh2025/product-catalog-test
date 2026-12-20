@@ -27,7 +27,7 @@ export function SearchBar({ value, onChange, onClear }) {
         onChange={(e) => onChange(e.target.value)}
         placeholder="Search products by title..."
         autoComplete="off"
-        className="w-full h-9 border border-stone-300 dark:border-zinc-700 rounded-md pl-9 pr-9 bg-stone-50 focus:bg-white dark:bg-zinc-900 dark:focus:bg-zinc-950 text-sm text-stone-900 dark:text-zinc-100 placeholder:text-stone-400 dark:placeholder:text-zinc-500 transition-colors focus:outline-none focus:ring-2 focus:ring-stone-900/15 focus:border-stone-900 dark:focus:ring-zinc-100/20 dark:focus:border-zinc-400 [&::-webkit-search-cancel-button]:hidden"
+        className="w-full h-9 border border-stone-300 dark:border-zinc-700 rounded-md pl-9 pr-9 bg-stone-50 focus:bg-white dark:bg-zinc-900 dark:focus:bg-zinc-950 text-sm text-stone-900 dark:text-zinc-100 placeholder:text-stone-500 dark:placeholder:text-zinc-500 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 dark:focus:ring-zinc-100/20 dark:focus:border-zinc-400 [&::-webkit-search-cancel-button]:hidden"
       />
 
       {value && (

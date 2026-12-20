@@ -61,7 +61,7 @@ export function Header({
             <span
               className={`inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full text-xs font-medium ${
                 cartItemCount > 0
-                  ? "bg-stone-900 text-white dark:bg-zinc-100 dark:text-zinc-950"
+                  ? "bg-blue-600 text-white dark:bg-zinc-100 dark:text-zinc-950"
                   : "bg-stone-100 text-stone-600 dark:bg-zinc-800 dark:text-zinc-400"
               }`}
             >

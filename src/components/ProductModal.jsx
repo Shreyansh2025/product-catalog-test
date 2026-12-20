@@ -169,7 +169,7 @@ export function ProductModal({
                   )}
                   {categoryLabel && product.brand && " · "}
                   {product.brand && (
-                    <span className="font-medium text-stone-700 dark:text-zinc-300">
+                    <span className="font-medium text-stone-900 dark:text-zinc-300">
                       {product.brand}
                     </span>
                   )}
@@ -233,7 +233,7 @@ export function ProductModal({
                     <span className="text-sm text-stone-400 dark:text-zinc-500 line-through">
                       ${originalPrice.toFixed(2)}
                     </span>
-                    <span className="rounded bg-stone-100 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300 text-xs font-medium px-1.5 py-0.5">
+                    <span className="rounded bg-stone-100 dark:bg-zinc-800 text-stone-900 dark:text-zinc-300 text-xs font-medium px-1.5 py-0.5">
                       -{discountPercent}%
                     </span>
                   </>
