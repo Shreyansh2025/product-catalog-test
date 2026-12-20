@@ -5,7 +5,7 @@ export function parsePriceParam(value) {
   return num === null ? "" : String(value).trim();
 }
 
-export function parsePageParam(value) {
+function parsePageParam(value) {
   if (value === null || value === undefined) return 1;
   const trimmed = String(value).trim();
   if (!/^\d+$/.test(trimmed)) return 1;
@@ -13,7 +13,7 @@ export function parsePageParam(value) {
   return Number.isSafeInteger(parsed) && parsed >= 1 ? parsed : 1;
 }
 
-export function parseCategoriesParam(value) {
+function parseCategoriesParam(value) {
   if (typeof value !== "string" || value.trim() === "") return [];
   const seen = new Set();
   const categories = [];
@@ -29,7 +29,7 @@ export function parseCategoriesParam(value) {
   return categories;
 }
 
-export function parseSortParam(value) {
+function parseSortParam(value) {
   if (typeof value !== "string") return "";
   const cleaned = value.trim();
   return VALID_SORTS.includes(cleaned) ? cleaned : "";
@@ -117,9 +117,4 @@ export function buildCatalogSearchParams({
   }
 
   return params;
-}
-
-export function buildCatalogUrl(pathname, state) {
-  const queryString = buildCatalogSearchParams(state).toString();
-  return queryString ? `${pathname}?${queryString}` : pathname;
 }

@@ -1,7 +1,5 @@
 import {
-  MIN_COUPON_SUBTOTAL,
   VALID_COUPON,
-  COUPON_DISCOUNT_RATE,
   roundMoney,
   normalizeCouponCode,
   isCouponEligible,
@@ -9,17 +7,10 @@ import {
   reconcileCouponWithSubtotal,
 } from "@/utils/couponUtils";
 
-export {
-  MIN_COUPON_SUBTOTAL,
-  VALID_COUPON,
-  COUPON_DISCOUNT_RATE,
-  roundMoney,
-};
-
 export const CART_STORAGE_KEY = "product-catalog-cart";
 export const EMPTY_CART = Object.freeze({ items: [], coupon: "" });
 
-export function sanitizeCartItem(rawItem) {
+function sanitizeCartItem(rawItem) {
   if (!rawItem || typeof rawItem !== "object") return null;
 
   const { id } = rawItem;
@@ -75,7 +66,7 @@ export function calculateCartTotals(items, coupon = "") {
   return { subtotal, discount, total, itemCount };
 }
 
-export function sanitizeCartState(parsed) {
+function sanitizeCartState(parsed) {
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
     return EMPTY_CART;
   }

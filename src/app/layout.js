@@ -45,18 +45,7 @@ export const metadata = {
   },
 };
 
-const themeInitScript = `
-(function () {
-  try {
-    var saved = window.localStorage.getItem("theme");
-    if (saved === "dark") {
-      document.documentElement.classList.add("dark");
-    } else if (saved === "light") {
-      document.documentElement.classList.remove("dark");
-    }
-  } catch (e) {}
-})();
-`;
+const themeInitScript = `try{if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark");}catch(e){}`;
 
 export default function RootLayout({ children }) {
   return (

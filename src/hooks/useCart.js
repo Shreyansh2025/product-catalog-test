@@ -2,14 +2,16 @@ import { useState, useMemo, useCallback, useSyncExternalStore } from "react";
 import {
   CART_STORAGE_KEY,
   EMPTY_CART,
-  VALID_COUPON,
   calculateCartTotals,
   parseStoredCart,
   addItemToCart,
   updateCartItemQuantity,
   removeCartItem,
 } from "@/utils/cart";
-import { evaluateCouponApplication } from "@/utils/couponUtils";
+import {
+  VALID_COUPON,
+  evaluateCouponApplication,
+} from "@/utils/couponUtils";
 
 const listeners = new Set();
 let cachedRaw = undefined;
@@ -90,11 +92,6 @@ function getServerSnapshot() {
   return EMPTY_CART;
 }
 
-export function resetCartStoreCache() {
-  cachedRaw = undefined;
-  cachedCart = EMPTY_CART;
-}
-
 export function useCart() {
   const cart = useSyncExternalStore(
     subscribe,
@@ -109,7 +106,7 @@ export function useCart() {
     [items, coupon]
   );
 
-  // Guarantee applied-coupon success and coupon-removal warning never conflict
+  // Guarantee applied-coupon success and coupon-removal warning never appear together.
   const resolvedCouponFeedback = useMemo(() => {
     if (!couponFeedback) return null;
     if (coupon === VALID_COUPON && couponFeedback.type === "removed") {
@@ -189,15 +186,10 @@ export function useCart() {
     setCouponFeedback(null);
   }, []);
 
-  const clearCouponFeedback = useCallback(() => {
-    setCouponFeedback(null);
-  }, []);
-
   return {
     items,
     coupon,
     couponFeedback: resolvedCouponFeedback,
-    couponMessage: resolvedCouponFeedback?.message || "",
     subtotal,
     discount,
     total,
@@ -208,6 +200,5 @@ export function useCart() {
     clearCart,
     applyCoupon,
     removeCoupon,
-    clearCouponFeedback,
   };
 }

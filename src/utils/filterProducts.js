@@ -19,15 +19,12 @@ export const SORT_LABELS = Object.fromEntries(
 );
 
 function getShippingDays(text) {
-  if (typeof text !== "string") return 999;
-  const normalized = text.trim().toLowerCase();
-
-  if (normalized === "ships overnight") return 1;
-  if (normalized === "ships in 1-2 business days") return 2;
-  if (normalized === "ships in 3-5 business days") return 3;
-  if (normalized === "ships in 1 week") return 4;
-  if (normalized === "ships in 2 weeks") return 5;
-  if (normalized === "ships in 1 month") return 6;
+  if (text === "Ships overnight") return 1;
+  if (text === "Ships in 1-2 business days") return 2;
+  if (text === "Ships in 3-5 business days") return 3;
+  if (text === "Ships in 1 week") return 4;
+  if (text === "Ships in 2 weeks") return 5;
+  if (text === "Ships in 1 month") return 6;
   return 999;
 }
 

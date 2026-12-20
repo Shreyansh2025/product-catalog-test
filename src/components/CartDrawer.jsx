@@ -1,5 +1,5 @@
 "use client";
-import { useState, useRef } from "react";
+import { useState } from "react";
 import {
   MIN_COUPON_SUBTOTAL,
   VALID_COUPON,
@@ -25,15 +25,8 @@ export function CartDrawer({
   onRemoveCoupon,
 }) {
   const [couponInput, setCouponInput] = useState("");
-  const drawerRef = useRef(null);
-  const closeButtonRef = useRef(null);
 
-  useDialogFocus({
-    isOpen,
-    onClose,
-    containerRef: drawerRef,
-    initialFocusRef: closeButtonRef,
-  });
+  useDialogFocus({ isOpen, onClose });
 
   if (!isOpen) return null;
 
@@ -62,13 +55,11 @@ export function CartDrawer({
       onClick={onClose}
     >
       <aside
-        ref={drawerRef}
-        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="cart-drawer-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 h-full flex flex-col shadow-2xl focus:outline-none overflow-x-hidden"
+        className="w-full max-w-md bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 h-full flex flex-col shadow-2xl overflow-x-hidden"
       >
         <div className="flex items-center justify-between gap-2 px-4 sm:px-5 py-4 border-b border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-2 min-w-0">
@@ -99,7 +90,6 @@ export function CartDrawer({
               </button>
             )}
             <button
-              ref={closeButtonRef}
               type="button"
               onClick={onClose}
               aria-label="Close shopping cart"

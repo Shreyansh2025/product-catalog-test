@@ -1,5 +1,4 @@
 "use client";
-import { useRef } from "react";
 import { FilterPanel } from "@/components/FilterPanel";
 import { useDialogFocus } from "@/hooks/useDialogFocus";
 
@@ -20,15 +19,7 @@ export function MobileFilterDrawer({
   hasActiveFilters,
   productCountLabel,
 }) {
-  const drawerRef = useRef(null);
-  const closeButtonRef = useRef(null);
-
-  useDialogFocus({
-    isOpen,
-    onClose,
-    containerRef: drawerRef,
-    initialFocusRef: closeButtonRef,
-  });
+  useDialogFocus({ isOpen, onClose });
 
   if (!isOpen) return null;
 
@@ -38,13 +29,11 @@ export function MobileFilterDrawer({
       onClick={onClose}
     >
       <aside
-        ref={drawerRef}
-        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="mobile-filter-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-[88vw] max-w-sm h-full bg-white dark:bg-slate-900 flex flex-col shadow-2xl border-r border-slate-200 dark:border-slate-800 focus:outline-none"
+        className="w-[88vw] max-w-sm h-full bg-white dark:bg-slate-900 flex flex-col shadow-2xl border-r border-slate-200 dark:border-slate-800"
       >
         <div className="flex items-center justify-between px-4 py-3.5 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
           <h2
@@ -54,7 +43,6 @@ export function MobileFilterDrawer({
             Filters &amp; Sort
           </h2>
           <button
-            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="Close filters"

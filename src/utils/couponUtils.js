@@ -36,13 +36,16 @@ export function calculateDiscount(subtotal, coupon) {
 export function evaluateCouponApplication(code, subtotal, currentCoupon = "") {
   const normalized = normalizeCouponCode(code);
   const safeSubtotal = roundMoney(subtotal);
+  const activeCoupon =
+    normalizeCouponCode(currentCoupon) === VALID_COUPON &&
+    isCouponEligible(safeSubtotal)
+      ? VALID_COUPON
+      : "";
 
   if (!normalized) {
     return {
       ok: false,
-      coupon: normalizeCouponCode(currentCoupon) === VALID_COUPON && isCouponEligible(safeSubtotal)
-        ? VALID_COUPON
-        : "",
+      coupon: activeCoupon,
       feedback: {
         type: "error",
         message: "Please enter a coupon code.",
@@ -53,11 +56,7 @@ export function evaluateCouponApplication(code, subtotal, currentCoupon = "") {
   if (normalized !== VALID_COUPON) {
     return {
       ok: false,
-      coupon:
-        normalizeCouponCode(currentCoupon) === VALID_COUPON &&
-        isCouponEligible(safeSubtotal)
-          ? VALID_COUPON
-          : "",
+      coupon: activeCoupon,
       feedback: {
         type: "error",
         message: `Invalid coupon code. Use ${VALID_COUPON} for 10% off orders $${MIN_COUPON_SUBTOTAL}+.`,
@@ -77,7 +76,7 @@ export function evaluateCouponApplication(code, subtotal, currentCoupon = "") {
     };
   }
 
-  if (normalizeCouponCode(currentCoupon) === VALID_COUPON) {
+  if (activeCoupon === VALID_COUPON) {
     return {
       ok: true,
       coupon: VALID_COUPON,

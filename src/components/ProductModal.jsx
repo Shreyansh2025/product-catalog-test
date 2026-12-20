@@ -1,5 +1,5 @@
 "use client";
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { ProductImage } from "@/components/ProductImage";
 import { useDialogFocus } from "@/hooks/useDialogFocus";
 
@@ -12,25 +12,16 @@ export function ProductModal({
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [isImageZoomed, setIsImageZoomed] = useState(false);
 
-  const modalRef = useRef(null);
-  const closeButtonRef = useRef(null);
-  const zoomModalRef = useRef(null);
-  const zoomCloseButtonRef = useRef(null);
-
   useDialogFocus({
     isOpen: true,
     isActive: !isImageZoomed,
     onClose,
-    containerRef: modalRef,
-    initialFocusRef: closeButtonRef,
   });
 
   useDialogFocus({
     isOpen: isImageZoomed,
     isActive: isImageZoomed,
     onClose: () => setIsImageZoomed(false),
-    containerRef: zoomModalRef,
-    initialFocusRef: zoomCloseButtonRef,
   });
 
   const images =
@@ -88,16 +79,13 @@ export function ProductModal({
         onClick={onClose}
       >
         <div
-          ref={modalRef}
-          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-labelledby="product-modal-title"
           onClick={(e) => e.stopPropagation()}
-          className="relative max-w-3xl w-full max-h-[90vh] overflow-y-auto overscroll-contain rounded-2xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 shadow-2xl focus:outline-none"
+          className="relative max-w-3xl w-full max-h-[90vh] overflow-y-auto overscroll-contain rounded-2xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 shadow-2xl"
         >
           <button
-            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="Close product details"
@@ -364,16 +352,13 @@ export function ProductModal({
 
       {isImageZoomed && activeImage && (
         <div
-          ref={zoomModalRef}
-          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-label={`Full-size preview of ${product.title}`}
-          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/85 cursor-zoom-out focus:outline-none"
+          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/85 cursor-zoom-out"
           onClick={() => setIsImageZoomed(false)}
         >
           <button
-            ref={zoomCloseButtonRef}
             type="button"
             onClick={() => setIsImageZoomed(false)}
             aria-label="Close full-size image"
