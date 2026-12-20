@@ -50,7 +50,10 @@ function CatalogContent() {
         onSearchChange={catalog.handleSearchChange}
         onClearSearch={catalog.handleClearSearch}
         cartItemCount={cart.itemCount}
-        onOpenCart={() => setIsCartOpen(true)}
+        onOpenCart={() => {
+          setToast(null);
+          setIsCartOpen(true);
+        }}
         onResetCatalog={catalog.handleClearFilters}
       />
 
@@ -261,7 +264,7 @@ function CatalogContent() {
         />
       )}
 
-      {toast && (
+      {toast && !isCartOpen && (
         <div
           role="status"
           aria-live="polite"

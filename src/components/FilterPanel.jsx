@@ -72,10 +72,11 @@ export function FilterPanel({
         </select>
       </div>
 
-      <fieldset className="pt-5 border-t border-slate-100 dark:border-slate-800">
-        <legend className="font-heading text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
-          Price range ($)
-        </legend>
+      <div className="pt-5 border-t border-slate-100 dark:border-slate-800">
+        <fieldset>
+          <legend className="font-heading text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+            Price range ($)
+          </legend>
 
         <div className="grid grid-cols-2 gap-2.5">
           <div className="min-w-0">
@@ -149,9 +150,11 @@ export function FilterPanel({
             )}
           </div>
         )}
-      </fieldset>
+        </fieldset>
+      </div>
 
-      <fieldset className="pt-5 border-t border-slate-100 dark:border-slate-800">
+      <div className="pt-5 border-t border-slate-100 dark:border-slate-800">
+        <fieldset>
         <div className="flex items-center justify-between gap-2 mb-2.5">
           <legend className="font-heading text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Categories
@@ -208,7 +211,8 @@ export function FilterPanel({
             })}
           </div>
         )}
-      </fieldset>
+        </fieldset>
+      </div>
 
       <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
         <button
