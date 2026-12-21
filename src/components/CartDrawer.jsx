@@ -23,6 +23,7 @@ export function CartDrawer({
   onClearCart,
   onApplyCoupon,
   onRemoveCoupon,
+  onSelectItem,
 }) {
   const [couponInput, setCouponInput] = useState("");
 
@@ -143,19 +144,45 @@ export function CartDrawer({
 
                 return (
                   <div key={item.id} className="py-4 flex items-start gap-3">
-                    <div className="relative w-16 h-16 shrink-0 rounded-md bg-stone-100/80 dark:bg-white border border-stone-200 dark:border-zinc-800 p-1.5 flex items-center justify-center overflow-hidden">
-                      <ProductImage
-                        src={item.thumbnail}
-                        alt={item.title}
-                        fallbackIconClassName="w-6 h-6 text-stone-300"
-                      />
-                    </div>
+                    {onSelectItem ? (
+                      <button
+                        type="button"
+                        onClick={() => onSelectItem(item)}
+                        aria-label={`View details for ${item.title}`}
+                        className="group relative w-16 h-16 shrink-0 rounded-md bg-stone-100/80 dark:bg-white border border-stone-200 dark:border-zinc-800 hover:border-stone-300 dark:hover:border-zinc-600 p-1.5 flex items-center justify-center overflow-hidden cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/25 dark:focus-visible:ring-zinc-100/30"
+                      >
+                        <ProductImage
+                          src={item.thumbnail}
+                          alt={item.title}
+                          className="max-h-full max-w-full object-contain transition-transform duration-200 group-hover:scale-[1.04]"
+                          fallbackIconClassName="w-6 h-6 text-stone-300"
+                        />
+                      </button>
+                    ) : (
+                      <div className="relative w-16 h-16 shrink-0 rounded-md bg-stone-100/80 dark:bg-white border border-stone-200 dark:border-zinc-800 p-1.5 flex items-center justify-center overflow-hidden">
+                        <ProductImage
+                          src={item.thumbnail}
+                          alt={item.title}
+                          fallbackIconClassName="w-6 h-6 text-stone-300"
+                        />
+                      </div>
+                    )}
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
-                        <p className="line-clamp-2 font-medium text-sm text-stone-900 dark:text-zinc-100 leading-snug">
-                          {item.title}
-                        </p>
+                        {onSelectItem ? (
+                          <button
+                            type="button"
+                            onClick={() => onSelectItem(item)}
+                            className="min-w-0 text-left line-clamp-2 font-medium text-sm text-stone-900 dark:text-zinc-100 leading-snug cursor-pointer hover:underline underline-offset-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900/20 dark:focus-visible:ring-zinc-100/25"
+                          >
+                            {item.title}
+                          </button>
+                        ) : (
+                          <p className="line-clamp-2 font-medium text-sm text-stone-900 dark:text-zinc-100 leading-snug">
+                            {item.title}
+                          </p>
+                        )}
                         <span className="shrink-0 font-semibold text-sm text-stone-900 dark:text-zinc-100">
                           ${lineTotal}
                         </span>

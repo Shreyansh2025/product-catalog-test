@@ -38,9 +38,27 @@ function CatalogContent() {
     [cart]
   );
 
+  const handleSelectCartItem = useCallback(
+    (item) => {
+      const fullProduct =
+        products.find((product) => String(product.id) === String(item.id)) ||
+        item;
+      setIsCartOpen(false);
+      setSelectedProduct(fullProduct);
+    },
+    [products]
+  );
+
   const hasActiveFilters = catalog.activeChips.length > 0;
-  const selectedProductQty = selectedProduct
-    ? cart.items.find((item) => item.id === selectedProduct.id)?.quantity || 0
+  const activeSelectedProduct = selectedProduct
+    ? products.find(
+        (product) => String(product.id) === String(selectedProduct.id)
+      ) || selectedProduct
+    : null;
+  const selectedProductQty = activeSelectedProduct
+    ? cart.items.find(
+        (item) => String(item.id) === String(activeSelectedProduct.id)
+      )?.quantity || 0
     : 0;
 
   return (
@@ -254,10 +272,10 @@ function CatalogContent() {
         productCountLabel={catalog.productCountLabel}
       />
 
-      {selectedProduct && (
+      {activeSelectedProduct && (
         <ProductModal
-          key={selectedProduct.id}
-          product={selectedProduct}
+          key={activeSelectedProduct.id}
+          product={activeSelectedProduct}
           onClose={() => setSelectedProduct(null)}
           onAddToCart={handleAddToCart}
           quantityInCart={selectedProductQty}
@@ -324,6 +342,7 @@ function CatalogContent() {
         onClearCart={cart.clearCart}
         onApplyCoupon={cart.applyCoupon}
         onRemoveCoupon={cart.removeCoupon}
+        onSelectItem={handleSelectCartItem}
       />
     </>
   );
